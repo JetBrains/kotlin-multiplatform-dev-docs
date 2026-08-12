@@ -136,6 +136,7 @@
 			<toc-element topic="multiplatform-project-repository-configurations.md"/>
 			<toc-element topic="multiplatform-project-code-sharing-workflow.md"/>
 		</toc-element>
+		<toc-element toc-title="Multipurpose shared modules" topic="multiplatform-multipurpose-modules.md"/>
 	</toc-element>
 	<toc-element toc-title="Share code">
 		<toc-element topic="multiplatform-share-on-platforms.md"/>

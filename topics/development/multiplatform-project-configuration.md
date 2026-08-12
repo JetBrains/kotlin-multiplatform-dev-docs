@@ -43,6 +43,9 @@ is inefficient because it duplicates the Kotlin runtime and dependencies shared 
 
 For pros and cons of each option and details on umbrella frameworks, see [](multiplatform-project-module-configurations.md).
 
+If a shared module should also ship as a standalone Swift package with iOS implementation owned in Swift, see
+[Build multipurpose shared modules with native platform code](multiplatform-multipurpose-modules.md).
+
 ## Repository configurations
 
 You can store the apps and the shared code in a single repository or spread them across several repositories:
