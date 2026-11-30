@@ -120,7 +120,7 @@ Here's the planned deprecation cycle:
 To align Kotlin Multiplatform with changes in Gradle, we are phasing out the `withJava()` function on the `jvm` target.
 The `withJava()` function enabled integration with Gradle's Java plugins by creating the necessary Java source sets.
 From Kotlin 2.1.20, these Java source sets are created by default, and starting with Kotlin 2.5.0, calling `withJava()`
-produces a compilation error (the API only remained functional on Gradle 8.14 before being disallowed in Gradle 9.0+).
+produces a compilation error (the API only remained functional on Gradle 8.14 before being disallowed in Gradle 9.0).
 
 **What's the best practice now?**
 
