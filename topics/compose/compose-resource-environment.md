@@ -96,9 +96,11 @@ provide the corresponding declarations for each platform using the platform-spec
     ```
    
    > `Resources.updateConfiguration()` is deprecated, so this code produces a deprecation warning.
+   > 
    > Its replacement, `Context.createConfigurationContext()`, returns a new `Context` instead of changing the current one.
    > If you provide the new context through `LocalContext`, resources switch the language, but `LocalConfiguration` 
    > keeps the system locale. As a result, `LocalAppLocale.current` returns the system locale instead of the selected one.
+   > 
    > For production apps, consider the Android [per-app language preferences](https://developer.android.com/guide/topics/resources/app-languages) API.
    >
    {style="note"}
@@ -232,11 +234,11 @@ Themes are handled differently across platforms:
 
 * Android defines the theme via the following bitwise operation: 
   `Resources.getConfiguration().uiMode and Configuration.UI_MODE_NIGHT_MASK`.
-* iOS, desktop, and web platforms don't provide a public API for overriding the theme. 
-  The workaround below relies on the internal `LocalSystemTheme` property.
+* iOS, desktop, and web platforms don't provide a public API for overriding the theme. The workaround below relies on
+  the internal `LocalSystemTheme` property.
 
-As a temporary workaround, until a common public API is implemented, 
-you can address this difference using the `expect`/`actual` mechanism to manage platform-specific theme customization:
+As a temporary workaround, until a common public API is implemented, you can address this difference using 
+the `expect`/`actual` mechanism to manage platform-specific theme customization:
 
 1. In the common code, define the expected `LocalAppTheme` object with the `expect` keyword:
  
@@ -341,8 +343,8 @@ Compose observes changes of `LocalDensity`, so unlike locale and theme, the cont
 ## Combine the settings
 
 Each of the sections above defines its own `AppEnvironment()` composable. If you need several settings in one project,
-don't copy all of these definitions, as they conflict with each other.
-Instead, define a single `AppEnvironment()` composable that provides all the values:
+don't copy all of these definitions, as they conflict with each other. Instead, define a single `AppEnvironment()` 
+composable that provides all the values:
 
 ```kotlin
 @Composable

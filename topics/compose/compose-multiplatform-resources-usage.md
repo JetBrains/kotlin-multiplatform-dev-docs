@@ -4,9 +4,9 @@ resources to other libraries.</web-summary>
 
 <show-structure depth="2"/>
 
-When you've [set up the resources for your project](compose-multiplatform-resources-setup.md),
-build the project to generate the special `Res` class which provides access to resources.
-To regenerate the `Res` class and all the resource accessors, build the project again or re-import the project in the IDE.
+When you've [set up the resources for your project](compose-multiplatform-resources-setup.md), build the project to 
+generate the special `Res` class which provides access to resources. To regenerate the `Res` class and all the resource 
+accessors, build the project again or re-import the project in the IDE.
 
 After that, you can use the generated class to access the configured multiplatform resources from your code or from external libraries.
 
@@ -14,12 +14,7 @@ Read on for details about the following topics:
 
 * [Importing the generated `Res` class and accessors](#importing-the-generated-class).
 * [Customizing the accessor class generation](#customizing-accessor-class-generation): how to make it public, rename it, assign it to a package, or control when it is generated.
-* Working with specific resource types: 
-  * [Drawable resources](#images), such as simple images, rasterized images, or XML vectors.
-  * [Vector Android XML icons](#icons) from the Material Symbols library. 
-  * [Strings](#strings), including simple strings, templates, arrays, and plurals.
-  * [Storing and loading custom fonts](#fonts).
-  * [Raw files](#raw-files) and converting byte arrays into images. 
+* Working with specific resource types: [images](#images), [icons](#icons), [strings](#strings), [fonts](#fonts), [raw files](#raw-files).
 * [Accessing resources mapped with string IDs](#generated-maps-for-resources-and-string-ids).
 * [Using multiplatform resources as Android assets](#compose-multiplatform-resources-as-android-assets).
 * Handling web-specific resources:
@@ -28,7 +23,8 @@ Read on for details about the following topics:
   * [Caching web resources](compose-web-resources.md#caching-web-resources).
 * Working with external resources: 
   [from external libraries](#accessing-multiplatform-resources-from-external-libraries),
-  [remote files](#remote-files), and [Java resources](#using-java-resources).
+  [remote files](#remote-files), and 
+  [Java resources](#using-java-resources).
 
 ## Importing the generated class
 
@@ -46,7 +42,7 @@ Here:
 * `example_image` is the name of an image file in the `composeResources/drawable` directory (`example_image.png`, for example).
 
 Besides `Res` and the resource accessors, this package also contains the [generated maps](#generated-maps-for-resources-and-string-ids)
-for accessing resources by string IDs, such as `allDrawableResources`. Import them in the same way.
+for accessing resources by string IDs, such as `allDrawableResources`.
 
 ## Customizing accessor class generation
 
@@ -65,12 +61,12 @@ compose.resources {
 ```
 
 * `publicResClass` – if `true`, makes the generated `Res` class public. By default, the generated class is [internal](https://kotlinlang.org/docs/visibility-modifiers.html).
-* `packageOfResClass` – assigns the generated `Res` class to a particular package (to access within the code,
-  as well as for isolation in a final artifact).
-  By default, Compose Multiplatform assigns the `{group name}.{module name}.generated.resources` package to the class.
+* `packageOfResClass` – assigns the generated `Res` class to a particular package. By default, Compose Multiplatform
+  assigns the `{group name}.{module name}.generated.resources` package to the class.
 * `nameOfResClass` – changes the name of the generated class. By default, the class is named `Res`.
 * `generateResClass` – controls when the `Res` class is generated:
-  * `auto` – the default value; generates the `Res` class only if the current project has an explicit `implementation` or `api` dependency on the resource library.
+  * `auto` – the default value; generates the `Res` class only if the current project has an explicit `implementation`
+    or `api` dependency on the resource library.
   * `always` – unconditionally generates the `Res` class. This may be useful when the resource library is only available transitively.
   * `never` – disables the generation of the `Res` class.
 
@@ -83,10 +79,11 @@ SVG images are supported on all platforms **except** Android.
 
 > If an SVG image is placed in `commonMain`, the project builds for Android, but the app throws an
 > `IllegalStateException` with the `Android platform doesn't support SVG format` message at runtime.
+> 
 > Place SVG images in the `composeResources/drawable` directory of a source set that is not compiled for Android,
 > for example, a custom `nonAndroidMain` source set as in the [demo project](https://github.com/JetBrains/compose-multiplatform/tree/master/components/resources/demo).
 >
-{style="warning"}
+{style="note"}
 
 * To access drawable resources as `Painter` images, use the `painterResource()` function:
 
@@ -108,8 +105,8 @@ SVG images are supported on all platforms **except** Android.
     `Painter` for the first composition that is replaced with the loaded image in subsequent recompositions.
 
     Starting with Compose Multiplatform 1.13.0, you can call the experimental `awaitPendingResourceStateLoads()` suspend function
-    from the `org.jetbrains.compose.resources` package to wait until all pending asynchronous resource loads are complete,
-    for example, in screenshot tests. Failed or canceled loads are also considered complete.
+    to wait until all pending asynchronous resource loads are complete, for example, in screenshot tests. Failed or 
+    canceled loads are also considered complete.
 
   * `painterResource()` loads either a `BitmapPainter` for rasterized image formats, such as `.png`, `.jpg`, `.bmp`, `.webp`,
     or a `VectorPainter` for the Android XML vector drawable format.
@@ -157,7 +154,7 @@ an `ImageVector` and use it in a `DrawScope`:
 * To draw an `ImageBitmap`, use `DrawScope.drawImage()`.
 * To draw an `ImageVector`, create a `Painter` with `rememberVectorPainter()` and use `Painter.draw()`.
 
-Specify offsets and sizes in a `DrawScope` in pixels:
+Specify offsets and sizes in `DrawScope` in pixels:
 
 ```kotlin
 import androidx.compose.foundation.Canvas
@@ -335,6 +332,7 @@ as you do [for Android strings](https://developer.android.com/guide/topics/resou
 
 > In the IDE with the [Kotlin Multiplatform plugin](https://plugins.jetbrains.com/plugin/14936-kotlin-multiplatform), 
 > you can use an Emmet-like shorthand syntax to add string resources, string arrays, and plurals directly in XML files.
+> 
 > Type an abbreviation in `strings.xml` and press **Tab** to expand it into string tags:
 > * `test` → `<string name="test"></string>`
 > * `test{Example}` or `s.test{Example}` → `<string name="test">Example</string>`
@@ -523,6 +521,7 @@ the first `1` is the quantity, and the second `1` replaces the `%1$d` placeholde
 > In the IDE with the [Kotlin Multiplatform plugin](https://plugins.jetbrains.com/plugin/14936-kotlin-multiplatform),
 > you can use Emmet-like syntax to generate plural resources.
 > For example, use `plurals`, `p`, or `:` to generate a default empty string template.
+> 
 > If you work in `values-en/strings.xml`, the IDE automatically detects locale, the required quantities,
 > and that English only requires `one` and `other`.
 > Type `p.test` or `plurals.test `and press **Tab** to expand the abbreviation into the `plurals` block:
@@ -540,9 +539,8 @@ the first `1` is the quantity, and the second `1` replaces the `%1$d` placeholde
 Store custom fonts in the `composeResources/font` directory.
 Compose Multiplatform supports TTF, OTF, TTC, and variable font formats on all platforms.
 
-WOFF and WOFF2 are available on web, on iOS, and on desktop when the app runs on macOS. 
-On desktop, support depends on the operating system that runs the app, not on the target you build for:
-a WOFF or WOFF2 font that works on macOS may not load on Windows or Linux.
+WOFF and WOFF2 are available on web and on iOS. On desktop, support depends on the operating system that runs the app, 
+not on the target you build for: a WOFF or WOFF2 font that works on macOS may not load on Windows or Linux.
 When a font format is not supported, no error is reported, and the default font is used instead.
 
 To load a font as a `Font` type, use the `Font()` composable function:
@@ -629,7 +627,7 @@ coroutineScope.launch {
 #### Convert byte arrays into images
 
 If the file you are reading is a bitmap (JPEG, PNG, BMP, WEBP) or an XML vector image, you can use the
-`decodeToImageBitmap()` and `decodeToImageVector()` functions to convert them into image objects suitable 
+`decodeToImageBitmap()` or the `decodeToImageVector()` function to convert them into image objects suitable 
 for the `Image()` composable.
 
 Access the raw files as shown in the [Raw files](#raw-files) section, then pass the result to a composable.
@@ -638,25 +636,25 @@ Make sure the bytes are loaded before decoding them: decoding an empty byte arra
 ```kotlin
 var bytes by remember { mutableStateOf(ByteArray(0)) }
 LaunchedEffect(Unit) {
-    bytes = Res.readBytes("files/example.png")
+    bytesBitmap = Res.readBytes("files/example.png")
+    bytesVector = Res.readBytes("files/example.xml")
 }
 if (bytes.isNotEmpty()) {
     Image(bytes.decodeToImageBitmap(), null)
+    Image(bytes.decodeToImageVector(LocalDensity.current), null)
 }
-```
-
-In the same way, decode an XML vector image:
-
-```kotlin
-// bytes = Res.readBytes("files/example.xml")
-Image(bytes.decodeToImageVector(LocalDensity.current), null)
 ```
 
 On every platform except Android, you can also turn an SVG file into a `Painter` object:
 
 ```kotlin
-// bytes = Res.readBytes("files/example.svg")
-Image(bytes.decodeToSvgPainter(LocalDensity.current), null)
+var bytes by remember { mutableStateOf(ByteArray(0)) }
+LaunchedEffect(Unit) {
+    bytesSvg = Res.readBytes("files/example.svg")
+}
+if (bytes.isNotEmpty()) {
+    Image(bytes.decodeToSvgPainter(LocalDensity.current), null)
+}
 ```
 
 The `decodeToSvgPainter()` function is not available in `commonMain`, because it doesn't exist on Android.
@@ -760,8 +758,8 @@ Both resource files in this example are located in the `commonMain` source set:
 ### Accessing multiplatform resources from external libraries
 
 If you want to process multiplatform resources using other libraries included in your project, you can pass platform-specific
-URIs of the resource files to these other APIs.
-To get a platform-specific URI, call the `Res.getUri()` function with the project path to the resource:
+URIs of the resource files to these other APIs. To get a platform-specific URI, call the `Res.getUri()` function 
+with the project path to the resource:
 
 ```kotlin
 val uri = Res.getUri("files/myDir/someFile.bin")
@@ -772,7 +770,7 @@ The format of the URI depends on the platform:
 | Platform | URI example                                                                                                                                                                                                             |
 |----------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Android  | `file:///android_asset/composeResources/<package of the Res class>/files/myDir/someFile.bin`                                                                                                                            |
-| Desktop  | `jar:file:/<path to the application JAR>!/composeResources/<package of the Res class>/files/myDir/someFile.bin` in a packaged application, or `file:/<path to the resources directory>/composeResources/<package of the Res class>/files/myDir/someFile.bin` when the resources are not packed into a JAR, for example, in tests |
+| Desktop  | `jar:file:/<path to the application JAR>!/composeResources/<package of the Res class>/files/myDir/someFile.bin` in a packaged application, or </br> `file:/<path to the resources directory>/composeResources/<package of the Res class>/files/myDir/someFile.bin` when the resources are not packed into a JAR, for example, in tests |
 | iOS      | `file:///<path to the application bundle>/compose-resources/composeResources/<package of the Res class>/files/myDir/someFile.bin`                                                                                       |
 | Web      | `<page origin><page path>./composeResources/<package of the Res class>/files/myDir/someFile.bin`, or the URL produced by your [custom path mapping](compose-multiplatform-resources-setup.md#custom-web-resource-paths) |
 
