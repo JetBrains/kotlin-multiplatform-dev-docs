@@ -1,11 +1,11 @@
-[//]: # (title: What's new in Compose Multiplatform %org.jetbrains.compose-eap%)
+[//]: # (title: What's new in Compose Multiplatform 1.13.0)
 
-Here are the highlights for this EAP release:
+Here are the highlights for this release:
 
-* [Content-based sizing of Compose Multiplatform views in SwiftUI and UIKit](#content-based-sizing-for-compose-multiplatform-views-in-swiftui-and-uikit)
+* [Content-based sizing for Compose Multiplatform views in SwiftUI and UIKit](#content-based-sizing-for-compose-multiplatform-views-in-swiftui-and-uikit)
 * [Saving and autofilling passwords on iOS](#saving-and-autofilling-passwords)
 * [WebGL interop](#webgl-interop)
-* [Faster desktop startup with AppCDS and AOT options](#faster-desktop-startup-with-appcds-or-aot)
+* [Faster desktop startup with AppCDS and AOT](#faster-desktop-startup-with-appcds-or-aot)
 
 You can find the full list of changes for this release on [GitHub](https://github.com/JetBrains/compose-multiplatform/releases/tag/v1.13.0-beta01).
 
@@ -14,13 +14,15 @@ For changes in the AndroidX Compose runtime version included in this release, se
 
 ## Across platforms
 
+### APIs promoted to Stable
+
 Several features that were [Experimental](supported-platforms.md#general-kotlin-stability-levels) in previous 
 Compose Multiplatform releases are now [Stable](supported-platforms.md#general-kotlin-stability-levels).
 You no longer need to opt in to use them:
 
-* Creating a `ComposeUIView()` on iOS and configuring it with `ComposeUIViewportConfiguration`.
+* Creating a `ComposeUIView()` on iOS and configuring it with `ComposeUIViewConfiguration`.
 * [Configuring `ComposeViewport()` for web with `ComposeViewportConfiguration`](compose-css-styles.md).
-* [Preloading resources for web with `preload` API](compose-web-resources.md#preload-resources-using-the-compose-multiplatform-preload-api).
+* [Preloading resources for web with the `preload` API](compose-web-resources.md#preload-resources-using-the-compose-multiplatform-preload-api).
 
 ### Smaller distribution sizes for web and desktop
 
@@ -28,7 +30,7 @@ With version 1.13.0, Compose Multiplatform makes further optimizations to distri
 * For web, the build uses a smaller `skiko.wasm` runtime, each copy shrinks from 8.6 MB to 7.4 MB.
 * For desktop:
   * Non-target desktop binaries are removed during packaging.
-    For example, arm64 artifacts for macOS no longer bundle the x86_64 variant.
+    For example, macOS arm64 artifacts no longer bundle the x86_64 variant.
   * When using a JRE with bundled fonts for packaging, these fonts are stripped.
     You can opt out of this by setting `stripJreFonts` to `false`
     in the `compose.desktop.application.nativeDistributions {}` block of your Gradle configuration.
@@ -90,7 +92,7 @@ to display 3D scenes.
 
 The API introduces `WebGLRenderTarget`, a target for rendering WebGL graphics into a texture that Compose can display. 
 You draw into this texture using a WebGL context shared with Compose.
-The rendered graphics appear alongside Compose controls and overlays and can update on each animation frame.
+The rendered graphics appear alongside Compose controls and overlays, and can update on each animation frame.
 Compose modifiers let you manage and customize how the content is displayed as part of your UI.
 
 For details, see [WebGL interoperability](compose-webgl-interop.md).
@@ -169,7 +171,7 @@ These measurements cover the time from launching the process to displaying the w
 Results depend on the application and environment.
 For AOT startup optimization, we recommend the latest [JetBrains Runtime (JBR) 25](https://github.com/JetBrains/JetBrainsRuntime) release.
 
-To enable these startup options, configure the `aot {}` block in your `build.gradle.kts` file:
+To enable the startup options, configure the `aot {}` block in your `build.gradle.kts` file:
 
 ```kotlin
 compose.desktop {
@@ -201,11 +203,11 @@ The feature requires Compose content to fill the entire window.
 
 | Library            | Maven coordinates                                                      | Based on Jetpack version                                                                                                             |
 |--------------------|------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------|
-| Runtime            | `org.jetbrains.compose.runtime:runtime*:1.13.0-rc01`                   | [Runtime 1.13.0-rc01](https://developer.android.com/jetpack/androidx/releases/compose-runtime#1.13.0-rc01)                           |
-| UI                 | `org.jetbrains.compose.ui:ui*:1.13.0-rc01`                             | [UI 1.13.0-rc01](https://developer.android.com/jetpack/androidx/releases/compose-ui#1.13.0-rc01)                                     |
-| Foundation         | `org.jetbrains.compose.foundation:foundation*:1.13.0-rc01`             | [Foundation 1.13.0-rc01](https://developer.android.com/jetpack/androidx/releases/compose-foundation#1.13.0-rc01)                     |
-| Material           | `org.jetbrains.compose.material:material*:1.13.0-rc01`                 | [Material 1.13.0-rc01](https://developer.android.com/jetpack/androidx/releases/compose-material#1.13.0-rc01)                         |
-| Material3          | `org.jetbrains.compose.material3:material3*:1.13.0-rc01`               | [Material3 1.5.0-rc01](https://developer.android.com/jetpack/androidx/releases/compose-material3#1.5.0-rc01)                         |
+| Runtime            | `org.jetbrains.compose.runtime:runtime*:1.13.0`                        | [Runtime 1.13.0](https://developer.android.com/jetpack/androidx/releases/compose-runtime#1.13.0)                                     |
+| UI                 | `org.jetbrains.compose.ui:ui*:1.13.0`                                  | [UI 1.13.0](https://developer.android.com/jetpack/androidx/releases/compose-ui#1.13.0)                                               |
+| Foundation         | `org.jetbrains.compose.foundation:foundation*:1.13.0`                  | [Foundation 1.13.0](https://developer.android.com/jetpack/androidx/releases/compose-foundation#1.13.0)                               |
+| Material           | `org.jetbrains.compose.material:material*:1.13.0`                      | [Material 1.13.0](https://developer.android.com/jetpack/androidx/releases/compose-material#1.13.0)                                   |
+| Material3          | `org.jetbrains.compose.material3:material3*:1.13.0`                    | [Material3 1.5.0](https://developer.android.com/jetpack/androidx/releases/compose-material3#1.5.0)                                   |
 | Material3 Adaptive | `org.jetbrains.compose.material3.adaptive:adaptive*:1.4.0-alpha01`     | [Material3 Adaptive 1.4.0-alpha03](https://developer.android.com/jetpack/androidx/releases/compose-material3-adaptive#1.4.0-alpha03) |
 | Lifecycle          | `org.jetbrains.androidx.lifecycle:lifecycle-*:2.11.0`                  | [Lifecycle 2.11.0](https://developer.android.com/jetpack/androidx/releases/lifecycle#2.11.0)                                         |
 | Navigation         | `org.jetbrains.androidx.navigation:navigation-*:2.10.0`                | [Navigation 2.10.0](https://developer.android.com/jetpack/androidx/releases/navigation#2.10.0)                                       |

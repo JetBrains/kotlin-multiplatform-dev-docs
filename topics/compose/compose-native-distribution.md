@@ -148,7 +148,7 @@ If the size of the distributable is not a crucial factor and can be ignored, you
 You can improve desktop application startup time with
 [Application Class-Data Sharing (AppCDS)](https://openjdk.org/jeps/310) or
 [ahead-of-time (AOT) caching](https://openjdk.org/jeps/514).
-See the [Compose Multiplatform %org.jetbrains.compose-eap% release notes](whats-new-compose-113.md#faster-desktop-startup-with-appcds-or-aot)
+See the [Compose Multiplatform 1.13.0 release notes](whats-new-compose-113.md#faster-desktop-startup-with-appcds-or-aot)
 for benchmark results.
 
 ### Choose a mode
