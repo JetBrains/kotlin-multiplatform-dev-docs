@@ -1,0 +1,37 @@
+name: Random assignee
+
+on:
+  pull_request:
+    types: [opened, ready_for_review]
+
+permissions:
+  pull-requests: write
+
+jobs:
+  assign:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.ORG_MEMBERS_PR_WRITE_PAT }}
+      PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+      PR_NUMBER: ${{ github.event.pull_request.number }}
+    steps:
+      - name: Assign random technical writer
+        shell: bash
+        run: |
+          mapfile -t members < <(
+            gh api --paginate orgs/JetBrains/teams/org-ked-technical-writing/members --jq '.[].login'
+          )
+          candidates=()
+          for member in "${members[@]}"; do
+            if [[ "$member" != "$PR_AUTHOR" ]]; then
+              candidates+=("$member")
+            fi
+          done
+          if ((${#candidates[@]} == 0)); then
+            echo "No eligible team member is available"
+            exit 1
+          fi
+          assignee="${candidates[RANDOM % ${#candidates[@]}]}"
+          gh api --method POST \
+            repos/JetBrains/kotlin-multiplatform-dev-docs/issues/"$PR_NUMBER"/assignees \
+            -f "assignees[]=$assignee"
