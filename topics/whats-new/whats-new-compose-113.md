@@ -12,9 +12,7 @@ You can find the full list of changes for this release on [GitHub](https://githu
 For details about specific component versions, refer to the [Dependencies](#dependencies) section.
 For changes in the AndroidX Compose runtime version included in this release, see the [`androidx.compose.runtime` release notes](https://developer.android.com/jetpack/androidx/releases/compose-runtime#version_113_2).
 
-<inline-frame src="https://example.com/demo" width="700" height="400"/>
-
-<inline-frame src="https://kotlinlang.org/" width="700" height="400"/>
+<inline-frame src="./../snippets/js-animation.html" width="700" height="400"/>
 
 ## Across platforms
 

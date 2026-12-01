@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JavaScript animation</title>
+</head>
+<body>
+  JS not loaded
+  <script>
+    const box = document.createElement('div');
+
+    box.style.cssText = [
+      'width: 50px',
+      'height: 50px',
+      'background: #4f7cff',
+      'margin-top: 25px'
+    ].join(';');
+
+    document.body.replaceChildren(box);
+
+    let x = 0;
+    let direction = 1;
+
+    function animate() {
+      const maxX = Math.max(0, window.innerWidth - 50);
+      x += direction * 3;
+
+      if (x <= 0 || x >= maxX) {
+        x = Math.min(maxX, Math.max(0, x));
+        direction *= -1;
+      }
+
+      box.style.transform = `translateX(${x}px)`;
+      requestAnimationFrame(animate);
+    }
+
+    requestAnimationFrame(animate);
+  </script>
+</body>
+</html>
