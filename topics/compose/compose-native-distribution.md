@@ -168,7 +168,7 @@ the application start faster.
 
 ### Configure startup optimization
 
-After choosing a mode, add an `aot {}` block inside the `application {}` block in the `build.gradle.kts` file.
+After choosing a mode, add an `aot {}` block for a specific build type inside the `application {}` block in the `build.gradle.kts` file.
 The following example configures the `AotPrebuild` mode:
 
 ```kotlin
@@ -176,7 +176,7 @@ import org.jetbrains.compose.desktop.application.dsl.AotMode
 
 compose.desktop {
     application {
-        aot {
+        buildTypes.release.aot {
             mode = AotMode.AotPrebuild
             // Enables AOT logging
             logging = true
