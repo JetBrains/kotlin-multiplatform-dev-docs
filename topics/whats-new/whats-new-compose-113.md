@@ -27,7 +27,8 @@ You no longer need to opt in to use them:
 With version 1.13.0, Compose Multiplatform makes further optimizations to distribution sizes:
 * For web, the build uses a smaller `skiko.wasm` runtime, each copy shrinks from 8.6 MB to 7.4 MB.
 * For desktop:
-  * Non-target desktop binaries (for example, x86_64 for macOS) are removed during packaging.
+  * Non-target desktop binaries are removed during packaging.
+    For example, arm64 artifacts for macOS no longer bundle the x86_64 variant.
   * When using a JRE with bundled fonts for packaging, these fonts are stripped.
     You can opt out of this by setting `stripJreFonts` to `false`
     in the `compose.desktop.application.nativeDistributions {}` block of your Gradle configuration.
