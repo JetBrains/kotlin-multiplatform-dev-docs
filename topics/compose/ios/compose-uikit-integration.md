@@ -49,7 +49,7 @@ Explore this code in
 the [sample project](https://github.com/JetBrains/compose-multiplatform/tree/master/examples/interop/ios-compose-in-uikit).
 
 ### Size Compose views to fit their content
-<primary-label ref="EAP"/>
+<primary-label ref="Experimental"/>
 
 A Compose view can report its preferred size through `sizeThatFits()`.
 You don't need to configure sizing separately.

@@ -1,11 +1,11 @@
-[//]: # (title: What's new in Compose Multiplatform %org.jetbrains.compose-eap%)
+[//]: # (title: What's new in Compose Multiplatform 1.13.0)
 
-Here are the highlights for this EAP release:
+Here are the highlights for this release:
 
-* [Content-based sizing of Compose Multiplatform views in SwiftUI and UIKit](#content-based-sizing-for-compose-multiplatform-views-in-swiftui-and-uikit)
+* [Content-based sizing for Compose Multiplatform views in SwiftUI and UIKit](#content-based-sizing-for-compose-multiplatform-views-in-swiftui-and-uikit)
 * [Saving and autofilling passwords on iOS](#saving-and-autofilling-passwords)
 * [WebGL interop](#webgl-interop)
-* [Faster desktop startup with AppCDS and AOT options](#faster-desktop-startup-with-appcds-or-aot)
+* [Faster desktop startup with AppCDS and AOT](#faster-desktop-startup-with-appcds-or-aot)
 
 You can find the full list of changes for this release on [GitHub](https://github.com/JetBrains/compose-multiplatform/releases/tag/v1.13.0-beta01).
 
@@ -14,12 +14,26 @@ For changes in the AndroidX Compose runtime version included in this release, se
 
 ## Across platforms
 
-Several features that were Experimental in previous Compose Multiplatform releases are now Stable.
+### APIs promoted to Stable
+
+Several features that were [Experimental](supported-platforms.md#general-kotlin-stability-levels) in previous 
+Compose Multiplatform releases are now [Stable](supported-platforms.md#general-kotlin-stability-levels).
 You no longer need to opt in to use them:
 
-* Creating a `ComposeUIView()` on iOS and configuring it with `ComposeUIViewportConfiguration`.
+* Creating a `ComposeUIView()` on iOS and configuring it with `ComposeUIViewConfiguration`.
 * [Configuring `ComposeViewport()` for web with `ComposeViewportConfiguration`](compose-css-styles.md).
-* [Preloading resources for web with `preload` API](compose-web-resources.md#preload-resources-using-the-compose-multiplatform-preload-api).
+* [Preloading resources for web with the `preload` API](compose-web-resources.md#preload-resources-using-the-compose-multiplatform-preload-api).
+
+### Smaller distribution sizes for web and desktop
+
+With version 1.13.0, Compose Multiplatform makes further optimizations to distribution sizes:
+* For web, the build uses a smaller `skiko.wasm` runtime, each copy shrinks from 8.6 MB to 7.4 MB.
+* For desktop:
+  * Non-target desktop binaries are removed during packaging.
+    For example, macOS arm64 artifacts no longer bundle the x86_64 variant.
+  * When using a JRE with bundled fonts for packaging, these fonts are stripped.
+    You can opt out of this by setting `stripJreFonts` to `false`
+    in the `compose.desktop.application.nativeDistributions {}` block of your Gradle configuration.
 
 ## iOS
 
@@ -44,77 +58,44 @@ For setup instructions and examples, see:
 ### Saving and autofilling passwords
 <primary-label ref="Experimental"/>
 
+> Due to a known issue, this feature is only partially available in Compose Multiplatform 1.13.0.
+> Full support is coming in Compose Multiplatform 1.13.1.
+>
+{style="note"}
+
 On iOS, Compose Multiplatform can now show native prompts to save login credentials and autofill Compose text fields.
 Keep both the username and password fields on screen so iOS can recognize the form as a login form.
 
-To configure the fields, use `PlatformImeOptions` in your iOS source set.
-Set `textContentType(UITextContentTypeUsername)` for the username and `isSecureTextEntry(true)` for the password.
-For example, inside a composable annotated with `@OptIn(ExperimentalComposeUiApi::class)`:
+For example, the following code creates a simple login form that enables iOS password saving and autofill:
 
 ```kotlin
-var username by remember { mutableStateOf("") }
-var password by remember { mutableStateOf("") }
+val email = rememberTextFieldState()
+val password = rememberTextFieldState()
 
 Column {
-    TextField(
-        value = username,
-        onValueChange = { username = it },
-        keyboardOptions = KeyboardOptions(
-            keyboardType = KeyboardType.Email,
-            platformImeOptions = PlatformImeOptions {
-                textContentType(UITextContentTypeUsername)
-            }
-        )
-    )
-
-    TextField(
-        value = password,
-        onValueChange = { password = it },
-        visualTransformation = PasswordVisualTransformation(),
-        keyboardOptions = KeyboardOptions(
-            keyboardType = KeyboardType.Password,
-            platformImeOptions = PlatformImeOptions {
-                isSecureTextEntry(true)
-            }
-        )
-    )
+    TextField(state = email)
+    SecureTextField(state = password)
 }
 ```
+
+For details, see [iOS-specific text input options](compose-ios-text-input.md#save-and-autofill-login-credentials).
 
 ## Web
 
 ### WebGL interop
 <primary-label ref="Experimental"/>
 
-Compose Multiplatform now provides an experimental API for rendering [WebGL](https://developer.mozilla.org/en-US/docs/Web/API/WebGL_API) textures.
-`WebGLRenderTarget` exposes a Compose `Painter` that displays WebGL graphics alongside other Compose UI elements.
+Compose Multiplatform now offers an experimental API for integrating [WebGL](https://developer.mozilla.org/en-US/docs/Web/API/WebGL_API)
+graphics into the Compose UI of your web app.
+Use it to draw custom shader effects and animations, or integrate an existing JavaScript renderer such as three.js
+to display 3D scenes.
 
-Use `rememberWebGLRenderTarget()` to create a target, draw into it with `render {}`, and display its `painter` in an `Image`.
-For example, this fragment renders a blue texture inside a composable with `@OptIn(ExperimentalComposeUiApi::class)`:
+The API introduces `WebGLRenderTarget`, a target for rendering WebGL graphics into a texture that Compose can display. 
+You draw into this texture using a WebGL context shared with Compose.
+The rendered graphics appear alongside Compose controls and overlays, and can update on each animation frame.
+Compose modifiers let you manage and customize how the content is displayed as part of your UI.
 
-```kotlin
-val target = rememberWebGLRenderTarget(IntSize(64, 64))
-
-if (target != null) {
-    LaunchedEffect(target) {
-        target.render {
-            with(target.webGLContext) {
-                disable(WebGLRenderingContext.SCISSOR_TEST)
-                clearColor(0.15f, 0.55f, 1f, 1f)
-                clear(WebGLRenderingContext.COLOR_BUFFER_BIT)
-            }
-        }
-    }
-
-    Image(
-        painter = target.painter,
-        contentDescription = "A blue WebGL texture",
-        modifier = Modifier.size(200.dp),
-    )
-}
-```
-
-For more advanced use cases, the `target` also provides access to the underlying WebGL rendering context.
+For details, see [WebGL interoperability](compose-webgl-interop.md).
 
 ### System window insets on web
 <primary-label ref="Experimental"/>
@@ -175,20 +156,22 @@ createComposeWindow(
 
 ### Faster desktop startup with AppCDS or AOT
 
-Compose Multiplatform now supports [Application Class-Data Sharing (AppCDS)](https://openjdk.org/jeps/310) and 
+Compose Multiplatform now supports [Application Class-Data Sharing (AppCDS)](https://openjdk.org/jeps/310) and
 [Ahead-of-Time (AOT) caching](https://openjdk.org/jeps/514)
 for desktop applications. Both options use an archive to reduce startup time.
 
-In benchmarks on a small demo application, prebuilt AOT caches reduced cold startup time:
+In benchmarks on a small demo application, `AotPrebuild` mode reduced startup time compared with no AOT:
 
-* On macOS (M1 Ultra), from 2017 ms to 424 ms — 4.8× faster.
-* On Windows (Dell Precision 5690), from 1356 ms to 650 ms — 2.1× faster.
+| Platform                      | Cold start                     | Warm start (second run)        |
+|-------------------------------|--------------------------------|--------------------------------|
+| macOS (M1 Ultra)              | 2017 ms → 424 ms (4.8× faster) | 936 ms → 437 ms (2.1× faster)  |
+| Windows (Dell Precision 5690) | 1356 ms → 650 ms (2.1× faster) | 1330 ms → 656 ms (2.0× faster) |
 
 These measurements cover the time from launching the process to displaying the window.
-Results depend on the application and environment. 
+Results depend on the application and environment.
 For AOT startup optimization, we recommend the latest [JetBrains Runtime (JBR) 25](https://github.com/JetBrains/JetBrainsRuntime) release.
 
-To enable these startup options, configure the `aot {}` block in your `build.gradle.kts` file:
+To enable the startup options, configure the `aot {}` block in your `build.gradle.kts` file:
 
 ```kotlin
 compose.desktop {
@@ -200,19 +183,8 @@ compose.desktop {
 }
 ```
 
-Choose a mode based on your JDK version and packaging requirements:
-
-| Mode             | Minimum JDK | Behavior                                                                                       |
-|------------------|-------------|------------------------------------------------------------------------------------------------|
-| `None`           | —           | Default, no startup optimizations.                                                             |
-| `AppCdsAuto`     | 19          | Creates an AppCDS archive when the user's first session ends, speeding up subsequent launches. |
-| `AppCdsPrebuild` | 21          | Creates an AppCDS archive before packaging, speeding up startup from the first launch.         |
-| `AotPrebuild`    | 25          | Creates an AOT cache before packaging, also improving linking and JIT warmup.                  |
-
-Both prebuild modes run your application during packaging to create the archive.
-During this cache-generation run, the plugin sets the `compose.aot.training-run` system property to `true`.
-
-Note that the prebuild modes increase the distributable size because the application includes the archives.
+For available modes, JDK requirements, and training runs, see
+[Improving startup time with AppCDS and AOT](compose-native-distribution.md#improving-startup-time-with-appcds-and-aot).
 
 ### Smoother window resizing on macOS and Windows
 
@@ -231,11 +203,11 @@ The feature requires Compose content to fill the entire window.
 
 | Library            | Maven coordinates                                                      | Based on Jetpack version                                                                                                             |
 |--------------------|------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------|
-| Runtime            | `org.jetbrains.compose.runtime:runtime*:1.13.0-beta02`                 | [Runtime 1.13.0-beta02](https://developer.android.com/jetpack/androidx/releases/compose-runtime#1.13.0-beta02)                       |
-| UI                 | `org.jetbrains.compose.ui:ui*:1.13.0-beta02`                           | [UI 1.13.0-beta02](https://developer.android.com/jetpack/androidx/releases/compose-ui#1.13.0-beta02)                                 |
-| Foundation         | `org.jetbrains.compose.foundation:foundation*:1.13.0-beta02`           | [Foundation 1.13.0-beta02](https://developer.android.com/jetpack/androidx/releases/compose-foundation#1.13.0-beta02)                 |
-| Material           | `org.jetbrains.compose.material:material*:1.13.0-beta02`               | [Material 1.13.0-beta02](https://developer.android.com/jetpack/androidx/releases/compose-material#1.13.0-beta02)                     |
-| Material3          | `org.jetbrains.compose.material3:material3*:1.13.0-beta02`             | [Material3 1.5.0-beta02](https://developer.android.com/jetpack/androidx/releases/compose-material3#1.5.0-beta02)                     |
+| Runtime            | `org.jetbrains.compose.runtime:runtime*:1.13.0`                        | [Runtime 1.13.0](https://developer.android.com/jetpack/androidx/releases/compose-runtime#1.13.0)                                     |
+| UI                 | `org.jetbrains.compose.ui:ui*:1.13.0`                                  | [UI 1.13.0](https://developer.android.com/jetpack/androidx/releases/compose-ui#1.13.0)                                               |
+| Foundation         | `org.jetbrains.compose.foundation:foundation*:1.13.0`                  | [Foundation 1.13.0](https://developer.android.com/jetpack/androidx/releases/compose-foundation#1.13.0)                               |
+| Material           | `org.jetbrains.compose.material:material*:1.13.0`                      | [Material 1.13.0](https://developer.android.com/jetpack/androidx/releases/compose-material#1.13.0)                                   |
+| Material3          | `org.jetbrains.compose.material3:material3*:1.13.0`                    | [Material3 1.5.0](https://developer.android.com/jetpack/androidx/releases/compose-material3#1.5.0)                                   |
 | Material3 Adaptive | `org.jetbrains.compose.material3.adaptive:adaptive*:1.4.0-alpha01`     | [Material3 Adaptive 1.4.0-alpha03](https://developer.android.com/jetpack/androidx/releases/compose-material3-adaptive#1.4.0-alpha03) |
 | Lifecycle          | `org.jetbrains.androidx.lifecycle:lifecycle-*:2.11.0`                  | [Lifecycle 2.11.0](https://developer.android.com/jetpack/androidx/releases/lifecycle#2.11.0)                                         |
 | Navigation         | `org.jetbrains.androidx.navigation:navigation-*:2.10.0`                | [Navigation 2.10.0](https://developer.android.com/jetpack/androidx/releases/navigation#2.10.0)                                       |
