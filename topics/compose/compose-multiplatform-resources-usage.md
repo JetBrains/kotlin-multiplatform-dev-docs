@@ -5,20 +5,25 @@ resources to other libraries.</web-summary>
 <show-structure depth="2"/>
 
 When you've [set up the resources for your project](compose-multiplatform-resources-setup.md), build the project to 
-generate the special `Res` class which provides access to resources. To regenerate the `Res` class and all the resource 
-accessors, build the project again or re-import the project in the IDE.
+generate the special `Res` class which provides access to resources.
+To regenerate the `Res` class and all the resource accessors, build the project again or re-import the project in the
+IDE.
 
-After that, you can use the generated class to access the configured multiplatform resources from your code or from external libraries.
+After that, you can use the generated class to access the configured multiplatform resources from your code or 
+from external libraries.
 
 Read on for details about the following topics:
 
 * [Importing the generated `Res` class and accessors](#importing-the-generated-class).
-* [Customizing the accessor class generation](#customizing-accessor-class-generation): how to make it public, rename it, assign it to a package, or control when it is generated.
-* Working with specific resource types: [images](#images), [icons](#icons), [strings](#strings), [fonts](#fonts), [raw files](#raw-files).
+* [Customizing the accessor class generation](#customizing-accessor-class-generation): how to make it public,
+  rename it, assign it to a package, or control when it is generated.
+* Working with specific resource types: [images](#images), [icons](#icons), [strings](#strings),
+  [fonts](#fonts), [raw files](#raw-files).
 * [Accessing resources mapped with string IDs](#generated-maps-for-resources-and-string-ids).
 * [Using multiplatform resources as Android assets](#compose-multiplatform-resources-as-android-assets).
 * Handling web-specific resources:
-  * [Preloading of resources](compose-web-resources.md#preloading-of-resources-for-web-targets) using browser features and the preload API.
+  * [Preloading of resources](compose-web-resources.md#preloading-of-resources-for-web-targets) using
+    browser features and the preload API.
   * [Automatic font fallback](compose-web-resources.md#automatic-font-fallback) for missing characters.
   * [Caching web resources](compose-web-resources.md#caching-web-resources).
 * Working with external resources: 
@@ -36,9 +41,9 @@ import project.shared.generated.resources.example_image
 ```
 
 Here:
-* `project` is the name of your project
-* `shared` is the module where you placed the resource directories
-* `Res` is the default name for the generated class
+* `project` is the name of your project.
+* `shared` is the module where you placed the resource directories.
+* `Res` is the default name for the generated class.
 * `example_image` is the name of an image file in the `composeResources/drawable` directory (`example_image.png`, for example).
 
 Besides `Res` and the resource accessors, this package also contains the [generated maps](#generated-maps-for-resources-and-string-ids)
@@ -46,10 +51,10 @@ for accessing resources by string IDs, such as `allDrawableResources`.
 
 ## Customizing accessor class generation
 
-You can customize the generated `Res` class to suit your needs using Gradle settings.
+You can customize the generated class using Gradle settings.
 
 In the `compose.resources {}` block of the `build.gradle.kts` file, you can specify several settings that affect the way
-the `Res` class is generated for your project:
+the class is generated for your project:
 
 ```kotlin
 compose.resources {
@@ -60,15 +65,18 @@ compose.resources {
 }
 ```
 
-* `publicResClass` – if `true`, makes the generated `Res` class public. By default, the generated class is [internal](https://kotlinlang.org/docs/visibility-modifiers.html).
-* `packageOfResClass` – assigns the generated `Res` class to a particular package. By default, Compose Multiplatform
-  assigns the `{group name}.{module name}.generated.resources` package to the class.
-* `nameOfResClass` – changes the name of the generated class. By default, the class is named `Res`.
-* `generateResClass` – controls when the `Res` class is generated:
-  * `auto` – the default value; generates the `Res` class only if the current project has an explicit `implementation`
+* `publicResClass` – if `true`, makes the generated class public.
+  By default, it is [internal](https://kotlinlang.org/docs/visibility-modifiers.html).
+* `packageOfResClass` – assigns the generated class to a specific package.
+  By default, Compose Multiplatform assigns the class to the `{group name}.{module name}.generated.resources` package.
+* `nameOfResClass` – changes the name of the generated class.
+  The default name is `Res`.
+* `generateResClass` – controls when the class is generated:
+  * `auto` – the default value; generates the class only if the current project has an explicit `implementation`
     or `api` dependency on the resource library.
-  * `always` – unconditionally generates the `Res` class. This may be useful when the resource library is only available transitively.
-  * `never` – disables the generation of the `Res` class.
+  * `always` – unconditionally generates the class.
+    This may be useful when the resource library is only available transitively.
+  * `never` – disables the generation of the class.
 
 ## Resource usage
 
@@ -101,17 +109,18 @@ SVG images are supported on all platforms **except** Android.
   )
   ```
 
-  * `painterResource()` works synchronously on all targets except for web. For the web target, it returns an empty 
-    `Painter` for the first composition that is replaced with the loaded image in subsequent recompositions.
+  * `painterResource()` works synchronously on all targets except for web.
+    For the web target, it returns an empty `Painter` for the first composition that is replaced with the loaded image
+    in subsequent recompositions.
 
-    Starting with Compose Multiplatform 1.13.0, you can call the experimental `awaitPendingResourceStateLoads()` suspend function
-    to wait until all pending asynchronous resource loads are complete, for example, in screenshot tests. Failed or 
-    canceled loads are also considered complete.
+    Starting with Compose Multiplatform 1.13.0, you can call the experimental `awaitPendingResourceStateLoads()` suspend
+    function to wait until all pending asynchronous resource loads are complete, for example, in screenshot tests.
+    Failed or canceled loads are also considered complete.
 
-  * `painterResource()` loads either a `BitmapPainter` for rasterized image formats, such as `.png`, `.jpg`, `.bmp`, `.webp`,
-    or a `VectorPainter` for the Android XML vector drawable format.
+  * `painterResource()` loads either a `BitmapPainter` for rasterized image formats,
+    such as `.png`, `.jpg`, `.bmp`, `.webp`, or a `VectorPainter` for the Android XML vector drawable format.
 
-    XML vector drawables have the same format as [Android](https://developer.android.com/reference/android/graphics/drawable/VectorDrawable),
+    XML vector drawables have the same format as [Android ones](https://developer.android.com/reference/android/graphics/drawable/VectorDrawable),
     except that they don't support external references to Android resources.
 
 * To access drawable resources as an `ImageBitmap` rasterized image, use the `imageResource()` function:
@@ -184,15 +193,16 @@ Canvas(modifier = Modifier.fillMaxSize()) {
 
 You can use the vector Android XML icons from the Material Symbols library:
 
-1. Open the [Google Fonts Icons](https://fonts.google.com/icons) gallery, choose an icon, go to the Android tab, and click **Download**.
+1. Open the [Google Fonts Icons](https://fonts.google.com/icons) gallery, choose an icon, go to the Android tab, 
+   and click **Download**.
 
 2. Add the downloaded XML icon file to the `drawable` directory of your multiplatform resources.
 
-3. Open the XML icon file and set `android:fillColor` to `#000000`. Compose Multiplatform supports only hexadecimal 
-   color values; references to Android resources, such as `@android:color/white`, make the app crash with 
-   an `java.lang.IllegalArgumentException: Invalid color value` error.
+3. Open the XML icon file and set `android:fillColor` to `#000000`.
+   Compose Multiplatform supports only hexadecimal color values; references to Android resources, such as
+   `@android:color/white`, make the app crash with an `java.lang.IllegalArgumentException: Invalid color value` error.
 
-   You can also remove the `android:tint` attribute. Compose Multiplatform ignores it, so this step is optional.
+   Compose Multiplatform also ignores the `android:tint` attribute.
    To adjust the icon color, use the `Image.colorFilter` parameter as shown below.
 
    <compare>
@@ -223,7 +233,8 @@ You can use the vector Android XML icons from the Material Symbols library:
    </compare>
    
 4. Build the project to generate the resource accessors, 
-   or let the [Kotlin Multiplatform IDE plugin](https://plugins.jetbrains.com/plugin/14936-kotlin-multiplatform) handle it automatically.
+   or let the [Kotlin Multiplatform IDE plugin](https://plugins.jetbrains.com/plugin/14936-kotlin-multiplatform)
+   handle it automatically.
 
 Here's an example of how you can access an icon and adjust the colors using the `colorFilter` parameter
 in your Compose Multiplatform code:
@@ -292,32 +303,6 @@ coroutineScope.launch {
 }
 ```
 
-The `getString()`, `getStringArray()`, and `getPluralString()` functions also have overloads that accept a `ResourceEnvironment`
-as the first parameter. To get an environment, use one of the following functions:
-
-* `getSystemResourceEnvironment()` returns the environment based on the current system settings:
-
-  ```kotlin
-  coroutineScope.launch {
-      val appName = getString(getSystemResourceEnvironment(), Res.string.app_name)
-  }
-  ```
-  
-  `getString()`, `getStringArray()`, and `getPluralString()` use this function by default.
-
-* `rememberResourceEnvironment()` returns the environment of the current composition,
-  including the settings [overridden in the app](compose-resource-environment.md).
-  It is a composable function, so call it in composable code and pass the result to non-composable code,
-  for example, to a coroutine:
-
-  ```kotlin
-  val environment = rememberResourceEnvironment()
-
-  LaunchedEffect(environment) {
-      val appName = getString(environment, Res.string.app_name)
-  }
-  ```
-
 </tab>
 </tabs>
 
@@ -342,8 +327,8 @@ as you do [for Android strings](https://developer.android.com/guide/topics/resou
 #### String templates
 
 Currently, arguments have basic support for string resources.
-When creating a template, use the `%<number>` format to place arguments within the string and include a `$d` or `$s` suffix
-to indicate that it is a variable placeholder and not simple text.
+When creating a template, use the `%<number>` format to place arguments within the string and include a `$d` or `$s` 
+suffix to indicate that it is a variable placeholder and not simple text.
 For example:
 
 ```XML
@@ -454,9 +439,10 @@ on Android.
 See [the Android documentation](https://developer.android.com/guide/topics/resources/string-resource#Plurals) for more
 about best practices and nuances of using plurals in your project.
 
-* The supported variants are `zero`, `one`, `two`, `few`, `many`, and `other`. Note that not all variants are even 
-  considered for every language: for example, `zero` is ignored for English because it is the same as any other plural
-  except 1. Rely on a language specialist to know what distinctions the language actually insists upon.
+* The supported variants are `zero`, `one`, `two`, `few`, `many`, and `other`.
+  Note that not all variants are even considered for every language: for example, `zero` is ignored for English because
+  it is the same as any other plural except 1.
+  Rely on a language specialist to know what distinctions the language actually insists upon.
 * It's often possible to avoid quantity strings by using quantity-neutral formulations such as "Books: 1",
   if this doesn't worsen the user experience.
 
@@ -482,9 +468,11 @@ To access a plural as a `String`, use the following code:
 
 ```kotlin
 @Composable
+// `quantity` selects the grammatical form
 fun pluralStringResource(resource: PluralStringResource, quantity: Int): String {...}
 
 @Composable
+// `formatArgs` sets the actual value that replaces the `%1$d` placeholder
 fun pluralStringResource(resource: PluralStringResource, quantity: Int, vararg formatArgs: Any): String {...}
 ```
 
@@ -498,8 +486,10 @@ Text(pluralStringResource(Res.plurals.new_message, 1, 1))
 <tab title= "From non-composable code">
 
 ```kotlin
+// `quantity` selects the grammatical form
 suspend fun getPluralString(resource: PluralStringResource, quantity: Int): String
 
+// `formatArgs` sets the actual value that replaces the `%1$d` placeholder
 suspend fun getPluralString(resource: PluralStringResource, quantity: Int, vararg formatArgs: Any): String
 ```
 
@@ -513,10 +503,6 @@ coroutineScope.launch {
 
 </tab>
 </tabs>
-
-The `quantity` parameter only selects the grammatical form; to insert the number into the string,
-pass it as a format argument: in `pluralStringResource(Res.plurals.new_message, 1, 1)`,
-the first `1` is the quantity, and the second `1` replaces the `%1$d` placeholder.
 
 > In the IDE with the [Kotlin Multiplatform plugin](https://plugins.jetbrains.com/plugin/14936-kotlin-multiplatform),
 > you can use Emmet-like syntax to generate plural resources.
@@ -534,14 +520,46 @@ the first `1` is the quantity, and the second `1` replaces the `%1$d` placeholde
 >
 {style="tip"}
 
+#### Environment-specific strings in non-composable code
+
+You can load different string resources depending on system environment even in non-composable code.
+The `getString()`, `getStringArray()`, and `getPluralString()` functions have overloads that accept
+`ResourceEnvironment` as the first parameter.
+
+To get an environment, use one of the following functions:
+
+* `getSystemResourceEnvironment()` returns the environment based on the current system settings:
+
+  ```kotlin
+  coroutineScope.launch {
+      val appName = getString(getSystemResourceEnvironment(), Res.string.app_name)
+  }
+  ```
+
+  `getString()`, `getStringArray()`, and `getPluralString()` use this function by default.
+
+* `rememberResourceEnvironment()` returns the environment of the current composition,
+  including the settings [overridden in the app](compose-resource-environment.md).
+  It is a composable function, so call it in composable code and pass the result to non-composable code,
+  for example, to a coroutine:
+
+  ```kotlin
+  val environment = rememberResourceEnvironment()
+
+  LaunchedEffect(environment) {
+      val appName = getString(environment, Res.string.app_name)
+  }
+  ```
+
 ### Fonts
 
 Store custom fonts in the `composeResources/font` directory.
 Compose Multiplatform supports TTF, OTF, TTC, and variable font formats on all platforms.
 
-WOFF and WOFF2 are available on web and on iOS. On desktop, support depends on the operating system that runs the app, 
-not on the target you build for: a WOFF or WOFF2 font that works on macOS may not load on Windows or Linux.
-When a font format is not supported, no error is reported, and the default font is used instead.
+WOFF and WOFF2 are available on web and on iOS.
+On desktop, support depends on the operating system that runs the app, not on the target you build for: a WOFF or WOFF2
+font that works on macOS may not load on Windows or Linux.
+When a font format is not supported, Compose Multiplatform doesn't report an error and uses the default font instead.
 
 To load a font as a `Font` type, use the `Font()` composable function:
 
@@ -662,7 +680,7 @@ Call it from a source set that is not compiled for Android, or use the `expect`/
 
 ### Generated maps for resources and string IDs
 
-For ease of access, Compose Multiplatform also maps resources to string IDs:
+For ease of access, Compose Multiplatform also maps resource file names to string IDs:
 
 ```kotlin
 val Res.allDrawableResources: Map<String, DrawableResource>
@@ -672,30 +690,32 @@ val Res.allPluralStringResources: Map<String, PluralStringResource>
 val Res.allFontResources: Map<String, FontResource>
 ```
 
+Compose Multiplatform doesn't generate a map for raw files.
+
 An example of passing a mapped resource to a composable:
 
 ```kotlin
 import project.shared.generated.resources.allDrawableResources
 // ...
 
+// The key is the filename without the extension, with hyphens replaced by underscores:
+// for example, `compose-multiplatform.xml` can be accessed by the `compose_multiplatform` key.
+//
+// For strings, string arrays, and plurals, the key is the value of the `name` attribute.
 Res.allDrawableResources["compose_multiplatform"]?.let { resource ->
     Image(painterResource(resource), null)
 }
 ```
 
-* For drawable and font resources, the key is the filename without the extension, with hyphens replaced by underscores:
-  for example, `compose-multiplatform.xml` can be accessed by the `compose_multiplatform` key.
-* For strings, string arrays, and plurals, the key is the value of the `name` attribute.
-
 Compose Multiplatform generates maps as extension properties that are located in the same package as the `Res` class.
-The maps should be imported explicitly.
+Import the maps explicitly.
 
 The maps have the same visibility as the `Res` class, so they are internal unless you set [`publicResClass`](#customizing-accessor-class-generation)
-to `true`. There is no map for raw files.
+to `true`.
 
 ### Compose Multiplatform resources as Android assets
 
-Starting with Compose Multiplatform 1.7.0, all multiplatform resources are packed into Android assets.
+All multiplatform resources are packed into Android assets.
 This enables Android Studio to generate previews for Compose Multiplatform composables in Android source sets.
 
 > Android Studio previews are available only for composables in an Android source set.
@@ -704,8 +724,8 @@ This enables Android Studio to generate previews for Compose Multiplatform compo
 >
 {style="warning"}
 
-Using Multiplatform resources as Android assets also makes possible direct access from WebViews and media player components
-on Android, since resources can be reached by a simple path, for example `Res.getUri("files/index.html")`.
+Using Multiplatform resources as Android assets also makes possible direct access from WebViews and media player 
+components on Android, since resources can be reached by a simple path, for example `Res.getUri("files/index.html")`.
 
 An example of an Android composable displaying a resource HTML page with a link to a resource image:
 
@@ -757,9 +777,9 @@ Both resource files in this example are located in the `commonMain` source set:
 
 ### Accessing multiplatform resources from external libraries
 
-If you want to process multiplatform resources using other libraries included in your project, you can pass platform-specific
-URIs of the resource files to these other APIs. To get a platform-specific URI, call the `Res.getUri()` function 
-with the project path to the resource:
+If you want to process multiplatform resources using other libraries included in your project, you can pass 
+platform-specific URIs of the resource files to these other APIs.
+To get a platform-specific URI, pass the project path of the resource to the `Res.getUri()` function:
 
 ```kotlin
 val uri = Res.getUri("files/myDir/someFile.bin")
@@ -768,23 +788,27 @@ val uri = Res.getUri("files/myDir/someFile.bin")
 The format of the URI depends on the platform:
 
 | Platform | URI example                                                                                                                                                                                                             |
-|----------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+|----------|:------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | Android  | `file:///android_asset/composeResources/<package of the Res class>/files/myDir/someFile.bin`                                                                                                                            |
 | Desktop  | `jar:file:/<path to the application JAR>!/composeResources/<package of the Res class>/files/myDir/someFile.bin` in a packaged application, or </br> `file:/<path to the resources directory>/composeResources/<package of the Res class>/files/myDir/someFile.bin` when the resources are not packed into a JAR, for example, in tests |
 | iOS      | `file:///<path to the application bundle>/compose-resources/composeResources/<package of the Res class>/files/myDir/someFile.bin`                                                                                       |
 | Web      | `<page origin><page path>./composeResources/<package of the Res class>/files/myDir/someFile.bin`, or the URL produced by your [custom path mapping](compose-multiplatform-resources-setup.md#custom-web-resource-paths) |
 
-On web, `Res.getUri()` adds the path of the current page as is. If the page URL ends with a file name, for example,
-`https://example.com/index.html`, the result with the default path mapping is not a valid resource URL:
-`https://example.com/index.html./composeResources/...`. To get a valid URL in this case, use a
+On web, `Res.getUri()` adds the path of the current page as is.
+If the page URL ends with a file name, for example, `https://example.com/index.html`, the result with the default path
+mapping is not a valid resource URL: `https://example.com/index.html./composeResources/...`.
+To get a valid URL in this case, use a
 [custom path mapping](compose-multiplatform-resources-setup.md#custom-web-resource-paths) that starts with `/` or `http`.
 
-On desktop, a `jar:` URI points to a file inside the application JAR, so it can't be opened as a file,
-for example, with `java.io.File`. If a library needs a file path, read the resource with `Res.readBytes()` and write it
-to a file first.
+On desktop, a `jar:` URI points to a file inside the application JAR.
+A file inside a JAR can't be opened as a file, for example, with `java.io.File`, but you can read it as a URL 
+`with java.net.URI(uri).toURL().openStream()`. 
+If a library needs a file path, read the resource with `Res.readBytes()` and write it to a file first.
 
 If the resource doesn't exist, `Res.getUri()` throws a `MissingResourceException` on Android and desktop.
 On iOS and web, the path is not checked, and the function returns a URI even for a missing resource.
+To check whether a resource exists on iOS and web, call `Res.readBytes()` with the same path:
+it throws a `MissingResourceException` if the resource is missing.
 
 For Android-specific uses, multiplatform resources are also [packed as Android assets](#compose-multiplatform-resources-as-android-assets).
 
@@ -809,9 +833,6 @@ While you can use Java resources with Compose Multiplatform, they don't benefit 
 the framework: generated accessors, multimodule support, localization, and so on.
 Consider transitioning fully to the multiplatform resource library to unlock that potential.
 
-With Compose Multiplatform 1.7.0, the resources API available in the `compose.ui` package is deprecated.
-If you still need to work with Java resources, copy the following implementation to your project to ensure that your code
-works after you upgrade to Compose Multiplatform 1.7.0 or above. 
 The implementation uses JVM-only APIs, so place it in a desktop (JVM) source set:
 
 ```kotlin
