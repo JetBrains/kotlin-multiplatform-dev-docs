@@ -1,28 +1,30 @@
-[//]: # (title: Test your multiplatform app − tutorial)
+[//]: # (title: Test your multiplatform app – tutorial)
 
 <secondary-label ref="IntelliJ IDEA"/>
 <secondary-label ref="Android Studio"/>
 
 <tldr>
-<p>This tutorial uses IntelliJ IDEA, but you can also follow it in Android Studio – both IDEs share the same core functionality and Kotlin Multiplatform support.</p>
+<p>This tutorial uses IntelliJ IDEA, but you can also follow it in Android Studio – both IDEs share the same core
+functionality and Kotlin Multiplatform support.</p>
 </tldr>
 
-In this tutorial, you'll learn how to create, configure, and run tests in Kotlin Multiplatform applications.
+In this tutorial, you'll learn how to create, configure, and run tests in a Kotlin Multiplatform project.
 
-Tests for multiplatform projects can be divided into two categories:
+Tests for multiplatform projects fall into two categories:
 
-* Tests for common code. These tests can be run on any platform using any supported framework.
-* Tests for platform-specific code. These are essential to test platform-specific logic. They use a platform-specific
-  framework and can benefit from its additional features, such as a richer API and a wider range of assertions.
+* **Tests for common code.** You write them once with the [`kotlin.test`](https://kotlinlang.org/api/latest/kotlin.test/)
+  library, and they run on every target with a platform-specific test runner.
+* **Tests for platform-specific code.** They test platform-specific logic and can use the API of the platform's
+  testing framework, such as JUnit on Android.
 
-Both categories are supported in multiplatform projects. This tutorial will first show you how to set up, create,
-and run unit tests for common code in a simple Kotlin Multiplatform project. Then, you'll work with a more complex example
-that requires tests both for common and platform-specific code.
+First, you'll set up, create, and run unit tests for common code in a simple project.
+Then, you'll add platform-specific code and tests for Android and iOS.
 
 > This tutorial assumes that you are familiar with:
-> * The layout of a Kotlin Multiplatform project. If this is not the case,
-    complete [this tutorial](multiplatform-upgrade-app.md) before you begin.
-> * The basics of popular unit testing frameworks, such as [JUnit](https://junit.org/junit5/).
+>
+> * The layout of a Kotlin Multiplatform project. If you are not, complete the
+>   [Make your Android application work on iOS](multiplatform-upgrade-app.md) tutorial first.
+> * The basics of unit testing frameworks, such as [JUnit](https://junit.org/).
 >
 {style="tip"}
 
@@ -33,59 +35,72 @@ that requires tests both for common and platform-specific code.
 1. In the [quickstart](quickstart.md), complete the instructions to [set up your environment for Kotlin Multiplatform development](quickstart.md#set-up-the-environment).
 2. In IntelliJ IDEA, select **File** | **New** | **Project**.
 3. In the panel on the left, select **Kotlin Multiplatform**.
-4. Specify the following fields in the **New Project** window:
+4. Fill in the following fields in the **New Project** window:
 
     * **Name**: KMP testing
     * **Project ID**: kmp.project.testing
 
 5. Select the **Android** target.
-   If you're using a Mac, select **iOS** as well. Make sure to select the **Do not share UI** option.
+   If you're using a macOS device, select **iOS** as well and select the **Share UI** option.
 6. Deselect **Include tests** and click **Create**.
 
    ![Create simple multiplatform project](create-test-multiplatform-project.png){width=800}
 
+The wizard puts the shared code, including the Compose Multiplatform UI, in the `shared` module.
+You'll add all code and tests from this tutorial to this module.
+
 ### Write code
 
-In the `sharedLogic/src/commonMain/kotlin` directory, create a new `common.example.search` package.
-In this package, create a Kotlin file, `Grep.kt`, with the following function:
+1. In the `shared/src/commonMain/kotlin` directory, create a new `common.example.search` package.
+2. In this package, create a `Grep.kt` file with the following function:
 
-```kotlin
-fun grep(lines: List<String>, pattern: String, action: (String) -> Unit) {
-    val regex = pattern.toRegex()
-    lines.filter(regex::containsMatchIn)
-        .forEach(action)
-}
-```
+    ```kotlin
+    fun grep(lines: List<String>, pattern: String, action: (String) -> Unit) {
+        val regex = pattern.toRegex()
+        lines.filter(regex::containsMatchIn)
+            .forEach(action)
+    }
+    ```
 
-This function is designed to resemble the [UNIX `grep` command](https://en.wikipedia.org/wiki/Grep). Here, the function
-takes lines of text, a pattern used as a regular expression, and a function that is invoked every time a line matches
-the pattern.
+This function resembles the [UNIX `grep` command](https://en.wikipedia.org/wiki/Grep). 
+It takes lines of text, a pattern that is used as a regular expression, and a function that is called for every line 
+that matches the pattern.
+
+> When you create a Kotlin file in a package, the IDE adds the `package` declaration to the file.
+> Code examples in this tutorial omit `package` declarations.
+>
+{style="note"}
 
 ### Add tests
 
-Now, let's test the common code. An essential part will be a source set for common tests,
-which has the [`kotlin.test`](https://kotlinlang.org/api/latest/kotlin.test/) API library as a dependency.
+To test the common code, you need the `commonTest` source set with the [`kotlin.test`](https://kotlinlang.org/api/latest/kotlin.test/) 
+library as a dependency.
 
-1. In the `sharedLogic/build.gradle.kts` file, check that there is a dependency on the `kotlin.test` library:
+1. In the `shared/build.gradle.kts` file, check that the `commonTest` source set has a `kotlin.test` dependency:
 
     ```kotlin
-   sourceSets {
-       //...
-       commonTest.dependencies {
-           implementation(libs.kotlin.test)
-       }
-   }
-   ```
-   
-2. The `commonTest` source set stores all common tests. You need to create a directory with the same name in your project:
+    kotlin {
+        //...
+        sourceSets {
+            //...
+            commonTest.dependencies {
+                implementation(libs.kotlin.test)
+            }
+        }
+    }
+    ```
 
-    1. Right-click the `sharedLogic/src` directory and select **New | Directory**. The IDE presents a list of options.
+   The wizard adds this dependency even when you deselect the **Include tests** option.
+
+2. Create the directory for the `commonTest` source set:
+
+    1. Right-click the `shared/src` directory and select **New | Directory**. The IDE presents a list of options.
     2. Start typing the `commonTest/kotlin` path to narrow down the selection, then choose it from the list:
 
-      ![Creating common test directory](create-common-test-dir.png){width=350}
+       ![Creating common test directory](create-common-test-dir.png){width=350}
 
 3. In the `commonTest/kotlin` directory, create a new `common.example.search` package.
-4. In this package, create the `Grep.kt` file and update it with the following unit test:
+4. In this package, create a `GrepTest.kt` file with the following unit test:
 
     ```kotlin
     import kotlin.test.Test
@@ -117,56 +132,66 @@ which has the [`kotlin.test`](https://kotlinlang.org/api/latest/kotlin.test/) AP
     }
     ```
 
-As you can see, imported annotations and assertions are neither platform- nor framework-specific.
-When you run this test later, a platform-specific framework will provide the test runner.
+    The imported annotations and assertions are neither platform- nor framework-specific.
+    When you run the test, a platform-specific framework provides a compatible test runner.
 
 #### Explore the `kotlin.test` API {initial-collapse-state="collapsed" collapsible="true"}
 
 The [`kotlin.test`](https://kotlinlang.org/api/latest/kotlin.test/) library provides platform-agnostic
-annotations and assertions for you to use in your tests. Annotations, such as `Test`,
-map to those provided by the selected framework or their nearest equivalent.
+annotations and assertions for your tests.
+Annotations, such as `Test`, map to the annotations of the selected framework or their nearest equivalent.
 
 Assertions are executed through an implementation of the [`Asserter` interface](https://kotlinlang.org/api/latest/kotlin.test/kotlin.test/-asserter/).
-This interface defines the different checks commonly performed in testing. The API has a default implementation,
-but typically you will use a framework-specific implementation.
+This interface defines the checks commonly performed in testing.
+The API has a default implementation, but typically a framework-specific implementation is used.
 
-For example, the JUnit 4, JUnit 5, and TestNG frameworks are all supported on JVM. On Android, a call to `assertEquals()`
-might result in a call to `asserter.assertEquals()`, where the `asserter` object is an instance of `JUnit4Asserter`.
-On iOS, the default implementation of the `Asserter` type is used in conjunction with the Kotlin/Native test runner.
+For example, the JUnit 4, JUnit 5, and TestNG frameworks are supported on the JVM.
+In Android local tests, a call to `assertEquals()` results in a call to `asserter.assertEquals()`, where the `asserter`
+object is an instance of `JUnit4Asserter`.
+In iOS tests, the default implementation of the `Asserter` type is used with the Kotlin/Native test runner.
 
 ### Run tests
 
-You can execute the test by running:
+To run the test in the IDE, use one of the following options:
 
-* The `shouldFindMatches()` test function using the **Run** icon in the gutter.
-* The test file using its context menu.
-* The `GrepTest` test class using the **Run** icon in the gutter.
+* Click the **Run** icon in the gutter next to the `shouldFindMatches()` function or the `GrepTest` class.
+* Right-click the `GrepTest.kt` file and select **Run**.
+* Place the caret in the test and press <shortcut>⌃ ⇧ F10</shortcut>/<shortcut>Ctrl+Shift+F10</shortcut>.
 
-There's also a handy <shortcut>⌃ ⇧ F10</shortcut>/<shortcut>Ctrl+Shift+F10</shortcut> shortcut.
-Regardless of the option you choose, you'll see a list of targets to run the test on:
+The IDE asks you to select the targets to run the test on:
 
 ![Run test task](run-test-tasks.png){width=300}
 
-For the `android` option, tests are run using JUnit 4. For `iosSimulatorArm64`, the Kotlin compiler detects testing
-annotations and creates a _test binary_ that is executed by Kotlin/Native's own test runner.
+* For **android (local)**, the test runs as an Android local test on the JVM of your computer with the JUnit 4 runner.
+* For **iosSimulatorArm64**, the Kotlin compiler detects the test annotations and creates a _test binary_.
+  The Kotlin/Native test runner executes this binary on an iOS simulator.
 
-Here is an example of the output generated by a successful test run:
+Here is an example of the output of a successful test run:
 
 ![Test output](run-test-results.png){width=700}
 
-## Work with more complex projects
+You can also run tests for a single target with Gradle:
+
+```shell
+# Android local tests
+./gradlew :shared:testAndroidHostTest
+# iOS simulator tests
+./gradlew :shared:iosSimulatorArm64Test
+```
+
+To run only some tests, add the `--tests` option with a test class or a pattern, 
+for example, `--tests "common.example.search.GrepTest"`.
+
+## Add platform-specific code and tests
 
 ### Write tests for common code
 
-You've already created a test for common code with the `grep()` function. Now, let's consider a more advanced common code
-test with the `CurrentRuntime` class. This class contains details of the platform on which the code is executed.
-For example, it might have the values "OpenJDK" and "17.0" for Android unit tests that run on a local JVM.
+In this section, you'll create and test a `CurrentRuntime` class that holds details of the platform
+on which the code is executed.
+For example, in Android local tests that run on a JVM, it holds `OpenJDK` as the name and `21.0` as the version.
 
-An instance of `CurrentRuntime` should be created with the name and version of the platform as strings, where the
-version is optional. When the version is present, you only need the number at the start of the string, if available.
-
-1. In the `commonMain/kotlin` directory, create a new `org.kmp.testing` package.
-2. In this package, create the `CurrentRuntime.kt` file and update it with the following implementation:
+1. In the `shared/src/commonMain/kotlin` directory, create a new `org.kmp.testing` package.
+2. In this package, create a `CurrentRuntime.kt` file with the following implementation:
 
     ```kotlin
     class CurrentRuntime(val name: String, rawVersion: String?) {
@@ -177,7 +202,9 @@ version is optional. When the version is present, you only need the number at th
         val version = parseVersion(rawVersion)
     
         override fun toString() = "$name version $version"
-    
+        
+        // `CurrentRuntime` keeps only the number at the start of the version string. 
+        // If there is no number, the version is `unknown`.
         private fun parseVersion(rawVersion: String?): String {
             val result = rawVersion?.let { versionRegex.find(it) }
             return result?.value ?: "unknown"
@@ -185,8 +212,8 @@ version is optional. When the version is present, you only need the number at th
     }
     ```
 
-3. In the `commonTest/kotlin` directory, create a new `org.kmp.testing` package.
-4. In this package, create the `CurrentRuntimeTest.kt` file and update it with the following platform and framework-agnostic test:
+3. In the `shared/src/commonTest/kotlin` directory, create a new `org.kmp.testing` package.
+4. In this package, create a `CurrentRuntimeTest.kt` file with the following platform- and framework-agnostic tests:
 
     ```kotlin
     import kotlin.test.Test
@@ -219,30 +246,29 @@ version is optional. When the version is present, you only need the number at th
     }
     ```
 
-You can run this test using any of the ways [available in the IDE](#run-tests).
+To run these tests, use any of the [options described earlier](#run-tests).
 
 ### Add platform-specific tests
 
-> Here, the [mechanism of expected and actual declarations](multiplatform-connect-to-apis.md)
-> is used for brevity and simplicity. In more complex code, a better approach is to use interfaces and factory functions.
+> This tutorial uses [expected and actual declarations](multiplatform-connect-to-apis.md) for conciseness.
+> In more complex code, use interfaces and factory functions instead.
 >
 {style="note"}
 
-Now you have experience writing tests for common code, let's explore writing platform-specific tests for Android and iOS.
-
-To create an instance of `CurrentRuntime`, declare a function in the common `CurrentRuntime.kt` file as follows:
+To create an instance of `CurrentRuntime` on each platform, add the following declaration to the common `CurrentRuntime.kt` file:
 
 ```kotlin
 expect fun determineCurrentRuntime(): CurrentRuntime
 ```
 
-The function should have separate implementations for each supported platform. Otherwise, the build will fail.
-As well as implementing this function on each platform, you should provide tests. Let's create them for Android and iOS.
+Each target needs an `actual` implementation of this function.
+Otherwise, the build fails.
+In the next steps, you'll add the implementations and their tests for Android and iOS.
 
 #### For Android
 
-1. In the `androidMain/kotlin` directory, create a new `org.kmp.testing` package.
-2. In this package, create the `AndroidRuntime.kt` file and update it with the actual implementation of the expected
+1. In the `shared/src/androidMain/kotlin` directory, create a new `org.kmp.testing` package.
+2. In this package, create an `AndroidRuntime.kt` file with the actual implementation of the
    `determineCurrentRuntime()` function:
 
     ```kotlin
@@ -255,17 +281,15 @@ As well as implementing this function on each platform, you should provide tests
     }
     ```
 
-3. Create a directory for tests inside the `sharedLogic/src` directory:
+3. Create the directory for the `androidHostTest` source set:
  
-   1. Right-click the `sharedLogic/src` directory and select **New | Directory**. The IDE presents a list of options.
+   1. Right-click the `shared/src` directory and select **New | Directory**. The IDE presents a list of options.
    2. Start typing the `androidHostTest/kotlin` path to narrow down the selection, then choose it from the list:
 
       ![Creating Android test directory](create-android-test-dir.png){width=350}
 
 4. In the `androidHostTest/kotlin` directory, create a new `org.kmp.testing` package.
-5. In this package, create the `AndroidRuntimeTest.kt` file and update it with the following Android test.
-   To make the test pass, make sure to set the actual name and version of the runtime
-   (but it is also useful to see how a test fails):
+5. In this package, create an `AndroidRuntimeTest.kt` file with the following Android test:
 
     ```kotlin
     import kotlin.test.Test
@@ -277,21 +301,30 @@ As well as implementing this function on each platform, you should provide tests
         fun shouldDetectAndroid() {
             val runtime = determineCurrentRuntime()
             assertContains(runtime.name, "OpenJDK")
-            assertEquals(runtime.version, "21.0")
+            assertEquals("21.0", runtime.version)
         }
     }
     ```
-   
-It may seem strange that an Android-specific test is run on a local JVM. This is because these tests run as local unit
-tests on the current machine. As described in the [Android Studio documentation](https://developer.android.com/studio/test/test-in-android-studio),
-these tests differ from instrumented tests, which run on a device or an emulator.
 
-You can add other types of tests to your project. To learn about instrumented tests, see this [Touchlab guide](https://touchlab.co/understanding-and-configuring-your-kmm-test-suite/).
+   The test expects the JVM that runs Gradle. The wizard sets JDK 21 for Gradle in the `gradle/gradle-daemon-jvm.properties` file.
+   If you use a different JDK, the test fails. Replace the expected values with the name and version of your JVM,
+   or run the test first to see how a failed test is reported.
+
+Android tests in the `androidHostTest` source set are _local tests_, which means they run on the JVM of your computer,
+not on an Android device.
+That is why the test detects OpenJDK and not Android.
+Tests that run on a device or an emulator are called _instrumented tests_ and use the `androidDeviceTest` source set.
+To learn how to set it up, see an example in [Testing Compose Multiplatform UI](compose-test.md#add-the-testing-library-to-dependencies)
+and the [Android documentation](https://developer.android.com/studio/test/test-in-android-studio).
 
 #### For iOS
 
-1. In the `iosMain/kotlin` directory, create a new `org.kmp.testing` directory.
-2. In this directory, create the `IOSRuntime.kt` file and update it with the actual implementation of the expected
+> To run iOS tests, you need a macOS device with Xcode installed.
+>
+{style="note"}
+
+1. In the `shared/src/iosMain/kotlin` directory, create a new `org.kmp.testing` package.
+2. In this package, create an `IOSRuntime.kt` file with the actual implementation of the
    `determineCurrentRuntime()` function:
 
     ```kotlin
@@ -305,13 +338,13 @@ You can add other types of tests to your project. To learn about instrumented te
     }
     ```
 
-3. Create a new directory in the `sharedLogic/src` directory:
+3. Create the directory for the `iosTest` source set:
    
-   1. Right-click the `sharedLogic/src` directory and select **New | Directory**. The IDE presents a list of options.
-   2. Start typing the `iosTest/kotlin` path to narrow down the selection, then choose it from the list:
+   1. Right-click the `shared/src` directory and select **New | Directory**. The IDE presents a list of options.
+   2. Start typing the `iosTest/kotlin` path to narrow down the selection, then choose it from the list.
 
-4. In the `iosTest/kotlin` directory, create a new `org.kmp.testing` directory.
-5. In this directory, create the `IOSRuntimeTest.kt` file and update it with the following iOS test:
+4. In the `iosTest/kotlin` directory, create a new `org.kmp.testing` package.
+5. In this package, create an `IOSRuntimeTest.kt` file with the following iOS test:
 
     ```kotlin 
     import kotlin.test.Test
@@ -321,66 +354,66 @@ You can add other types of tests to your project. To learn about instrumented te
         @Test
         fun shouldDetectOS() {
             val runtime = determineCurrentRuntime()
-            assertEquals(runtime.name, "ios")
-            assertEquals(runtime.version, "unknown")
+            assertEquals("ios", runtime.name)
+            assertEquals("unknown", runtime.version)
         }
     }
     ```
 
 ### Run multiple tests and analyze reports
 
-At this stage, you have the code for common, Android, and iOS implementations, as well as their tests.
-The directory structure in your project should look something like this:
+Your project now contains common, Android, and iOS code with tests.
+The structure of the `shared` module looks like this:
 
 ![Whole project structure](code-and-test-structure.png){width=300}
 
-You can run individual tests from the context menu or use the shortcut. One more option is to use Gradle tasks. For
-example, if you run the `allTests` Gradle task, every test in your project will be run with the corresponding test runner:
+To run every test in the project with the corresponding test runner, run the `allTests` Gradle task: in the IDE, 
+double-click **KMPtesting | Tasks | verification | allTests** in the Gradle tool window.
 
 ![Gradle test tasks](gradle-alltests.png){width=700}
 
-When you run tests, in addition to the output in your IDE, HTML reports are generated. You can find them in
-the `sharedLogic/build/reports/tests` directory:
+You can also run the `allTests` task in the terminal:
+
+```shell
+./gradlew allTests
+```
+
+Gradle generates HTML test reports in the `shared/build/reports/tests` directory:
 
 ![HTML reports for multiplatform tests](shared-tests-folder-reports.png){width=300}
 
-Run the `allTests` task and examine the reports it generated:
+* `allTests/index.html` combines the results of the Android local tests and the iOS simulator tests.
+* `testAndroidHostTest` and `iosSimulatorArm64Test` contain the reports for each target.
 
-* The `allTests/index.html` file contains combined reports for common and iOS tests
-  (iOS tests depend on common tests and are run after them).
-* The `testDebugUnitTest` and `testReleaseUnitTest` folders contain reports for both default Android build flavors.
-  (Currently, Android test reports are not automatically merged with the `allTests` report.)
+Common tests run on each target, so the combined report counts them once per target:
 
 ![HTML report for multiplatform tests](multiplatform-test-report.png){width=700}
 
-## Rules for using tests in multiplatform projects
+## Recommendations for testing multiplatform projects
 
-You've now created, configured, and executed tests in Kotlin Multiplatform applications.
-When working with tests in your future projects, remember:
+When you work with tests in multiplatform projects, follow these recommendations:
 
-* When writing tests for common code, use only multiplatform libraries, like [kotlin.test](https://kotlinlang.org/api/latest/kotlin.test/). Add dependencies to
-  the `commonTest` source set.
-* The `Asserter` type from the `kotlin.test` API should only be used indirectly.
-  Although the `Asserter` instance is visible, you don't need to use it in your tests.
-* Always stay within the testing library API. Fortunately,
-  the compiler and the IDE prevent you from using framework-specific functionality.
-* Although it doesn't matter which framework you use for running tests in `commonTest`, it's a good idea to run your
-  tests with each framework you intend to use to check that your development environment is set up correctly.
-* Consider the physics difference. For example, scrolling inertia and friction values vary by platform and device, 
-  so setting the same scrolling speed may result in different scroll positions. Always test your components on 
-  the target platform to ensure the expected behavior.
-* When writing tests for platform-specific code, you can use the functionality of the corresponding framework, for example,
-  annotations and extensions.
-* You can run tests both from the IDE and using Gradle tasks.
-* When you run tests, HTML test reports are generated automatically.
+* In common tests, use only multiplatform libraries, such as [`kotlin.test`](https://kotlinlang.org/api/latest/kotlin.test/).
+  Add their dependencies to the `commonTest` source set.
+* Use the `Asserter` type from the `kotlin.test` API only indirectly, through assertion functions.
+  The `Asserter` instance is visible, but you don't need it in your tests.
+* Stay within the testing library API.
+  The compiler and the IDE prevent you from using framework-specific functionality in common tests.
+* The framework that runs common tests depends on the target.
+  Run your common tests on each target you support to check that your environment is set up correctly.
+* In platform-specific tests, you can use the features of the platform framework, for example, annotations and extensions.
+* You can run tests from the IDE and with Gradle tasks. Gradle generates HTML test reports automatically.
 
 ## What's next?
 
-* Explore the layout of multiplatform projects in [Understand Multiplatform project structure](multiplatform-discover-project.md).
-* [TestBalloon](https://infix-de.github.io/testBalloon/latest/) is a multiplatform testing framework that supports
-  all Kotlin Multiplatform targets as well as [Kotlin Power Assert](https://kotlinlang.org/docs/power-assert.html)
-  and other assertion libraries. 
-* [Kotest](https://kotest.io/) is another multiplatform testing framework that allows writing tests in a range of styles
-  and supports complementary approaches to regular testing.
-  These include [data-driven](https://kotest.io/docs/framework/datatesting/data-driven-testing.html)
-  and [property-based](https://kotest.io/docs/proptest/property-based-testing.html) testing.
+* Test your shared UI with the [Compose Multiplatform UI testing API](compose-test.md).
+  UI tests in `commonTest` also run as Android local tests, which require [Robolectric](compose-test.md#run-common-tests-as-android-local-tests).
+  To test UI on desktop with JUnit rules, see [](compose-desktop-ui-testing.md).
+* Learn how to [test localization](compose-localization-tests.md) of your project.
+* Explore the layout of multiplatform projects in [Understand Multiplatform project structure](multiplatform-discover-project.md#integration-with-tests).
+* Try other multiplatform testing frameworks:
+  * [TestBalloon](https://infix-de.github.io/testBalloon/latest/) supports all Kotlin Multiplatform targets,
+    [Kotlin Power Assert](https://kotlinlang.org/docs/power-assert.html), and other assertion libraries.
+  * [Kotest](https://kotest.io/) lets you write tests in different styles and supports
+    [data-driven](https://kotest.io/docs/framework/datatesting/data-driven-testing.html)
+    and [property-based](https://kotest.io/docs/proptest/property-based-testing.html) testing.
