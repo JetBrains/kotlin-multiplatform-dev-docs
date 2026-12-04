@@ -205,7 +205,7 @@ Run the following command in the terminal:
 </tab>
 </tabs>
 
-### Run common tests as Android local tests
+### Run common UI tests as Android local tests
 
 Android local tests run on the JVM, so they need [Robolectric](https://robolectric.org/) to provide the Android framework.
 
