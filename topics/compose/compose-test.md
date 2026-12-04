@@ -5,6 +5,10 @@ as the Jetpack Compose testing API.
 If you're not familiar with them, read the [Test your Compose layout](https://developer.android.com/jetpack/compose/testing)
 article in the Jetpack Compose guide.
 
+UI tests are common tests: they use the `commonTest` source set and the `kotlin.test` annotations.
+To learn how to write and run common and platform-specific tests in a multiplatform project,
+see the [Test your multiplatform app](multiplatform-run-tests.md) tutorial.
+
 > The API is [Experimental](supported-platforms.md#compose-multiplatform-ui-framework-stability-levels).
 > It may change in the future.
 >
@@ -16,7 +20,7 @@ The Compose Multiplatform common test API doesn't rely on JUnit's `TestRule` cla
 Instead, you call the `runComposeUiTest()` function from the `androidx.compose.ui.test.v2` package and invoke 
 the test functions on the `ComposeUiTest` receiver.
 
-However, JUnit-based API is available for [desktop targets](compose-desktop-ui-testing.md).
+However, a JUnit-based API is available for [desktop targets](compose-desktop-ui-testing.md).
 
 ## Write and run tests with Compose Multiplatform
 
@@ -204,6 +208,12 @@ Run the following command in the terminal:
 
 </tab>
 </tabs>
+
+> Physics differs between platforms. For example, scrolling inertia and friction vary by platform and device,
+> so the same scrolling speed can result in different scroll positions.
+> Run your UI tests on each target platform to check the expected behavior.
+>
+{style="tip"}
 
 ### Run common tests as Android local tests
 
