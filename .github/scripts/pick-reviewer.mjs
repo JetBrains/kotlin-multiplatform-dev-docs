@@ -2,7 +2,7 @@
 //
 // The rule, in order:
 //   1. Who owns the changed files, per .github/twr-owners.json?
-//   2. Drop the author and anyone excluded by /reassign.
+//   2. Drop the author, anyone in `neverAssign`, and anyone excluded by /reassign.
 //   3. An owner is left -> assign one of them (at random if several).
 //      No owner is left -> assign a random writer from the GitHub team.
 //
@@ -96,7 +96,7 @@ async function loadOwners() {
         raw = await readFile(OWNERS_FILE, 'utf8');
     } catch {
         console.warn(`owners: no ${OWNERS_FILE}, every PR gets a random writer`);
-        return [];
+        return { rules: [], neverAssign: [] };
     }
 
     let doc;
@@ -105,13 +105,17 @@ async function loadOwners() {
     } catch (err) {
         // Better to assign at random than to fail the run over a stray comma.
         say(`⚠️ \`${OWNERS_FILE}\` is not valid JSON (${err.message}) — ignoring it.`);
-        return [];
+        return { rules: [], neverAssign: [] };
     }
 
     if (!Array.isArray(doc.rules)) {
         say(`⚠️ \`${OWNERS_FILE}\` has no \`rules\` array — ignoring it.`);
-        return [];
+        return { rules: [], neverAssign: [] };
     }
+
+    const neverAssign = (Array.isArray(doc.neverAssign) ? doc.neverAssign : [])
+        .filter((l) => typeof l === 'string' && l.trim())
+        .map((l) => l.trim().replace(/^@/, ''));
 
     const rules = [];
     doc.rules.forEach((rule, i) => {
@@ -134,8 +138,9 @@ async function loadOwners() {
         }
     });
 
-    console.log(`owners: ${rules.length} rule(s) from ${OWNERS_FILE}`);
-    return rules;
+    console.log(`owners: ${rules.length} rule(s) from ${OWNERS_FILE}`
+        + (neverAssign.length ? `, ${neverAssign.length} never-assign` : ''));
+    return { rules, neverAssign };
 }
 
 function ownersOf(rules, path) {
@@ -199,11 +204,16 @@ if (!FORCE) {
     if (reason) { say(`**Skipped:** ${reason}`); await finish(); }
 }
 
+// ---- the owners file ----
+const { rules: ownerRules, neverAssign } = await loadOwners();
+const never = new Set(neverAssign);
+
 // ---- who could review ----
-const eligible = [...team].filter((login) => login !== author && !EXCLUDED.has(login));
+const blocked = [...never].filter((l) => team.has(l));
+const eligible = [...team].filter((login) =>
+    login !== author && !EXCLUDED.has(login) && !never.has(login));
 
 // ---- who owns the changed files ----
-const ownerRules = await loadOwners();
 const ownerHits = new Map();        // login -> the paths in this PR they own
 for (const path of paths) {
     const rule = ownersOf(ownerRules, path);
@@ -248,6 +258,15 @@ if (ownerHits.has(pick)) {
 if (unknownOwners.length) {
     say(`\n⚠️ Listed in ${OWNERS_FILE} but not on the team: ${unknownOwners.map((l) => '@' + l).join(', ')}`);
 }
+if (blocked.length) {
+    say(`\nNever auto-assigned (\`neverAssign\`): ${blocked.map((l) => '@' + l).join(', ')}`);
+}
+
+// Always stated, so a run that read an old or empty owners file is obvious at a glance
+// rather than looking like a bug in the picking.
+say(`\n<sub>Read ${ownerRules.length} rule(s) and ${neverAssign.length} \`neverAssign\` entr`
+    + `${neverAssign.length === 1 ? 'y' : 'ies'} from \`${OWNERS_FILE}\`. `
+    + `Team \`${process.env.TEAM_SLUG}\`: ${team.size} member(s), ${eligible.length} eligible here.</sub>`);
 
 if (DRY_RUN) {
     say('\n_Dry run — nobody was assigned._');
