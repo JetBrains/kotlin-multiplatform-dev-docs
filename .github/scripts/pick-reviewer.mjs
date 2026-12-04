@@ -65,6 +65,9 @@ async function paginate(path) {
 }
 
 // ------------------------------------------------------------------ owners
+//
+// CODEOWNERS syntax. Within one file the last matching line wins; across the PR's
+// files every matched owner is collected.
 
 function patternToRegExp(pattern) {
     let p = pattern;
