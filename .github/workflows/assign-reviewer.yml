@@ -26,7 +26,7 @@ jobs:
   assign:
     if: >-
       github.repository == 'JetBrains/kotlin-multiplatform-dev-docs' &&
-      (github.event_name != 'issue_comment' || startsWith(github.event.comment.body, '/reassign')))
+      (github.event_name != 'issue_comment' || startsWith(github.event.comment.body, '/reassign'))
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
