@@ -1,7 +1,7 @@
 // Picks a technical-writer reviewer for a PR.
 //
 // The rule, in order:
-//   1. Who owns the changed files, per .github/twr-owners?
+//   1. Who owns the changed files, per .github/twr-owners.json?
 //   2. Drop the author and anyone excluded by /reassign.
 //   3. An owner is left -> assign one of them (at random if several).
 //      No owner is left -> assign a random writer from the GitHub team.
@@ -21,7 +21,7 @@ const FORCE = process.env.FORCE === '1';
 const EXCLUDED = new Set(
     (process.env.EXCLUDE ?? '').split(',').map((s) => s.trim()).filter(Boolean));
 
-const OWNERS_FILE = '.github/twr-owners';
+const OWNERS_FILE = '.github/twr-owners.json';
 
 const out = [];
 const say = (line) => { console.log(line); out.push(line); };
@@ -66,8 +66,9 @@ async function paginate(path) {
 
 // ------------------------------------------------------------------ owners
 //
-// CODEOWNERS syntax. Within one file the last matching line wins; across the PR's
-// files every matched owner is collected.
+// .github/twr-owners.json: { "rules": [ { "path": ..., "owners": [...] } ] }.
+// The list is ordered; for one file the last matching rule wins. Across the PR's files
+// every matched owner is collected. Path patterns follow CODEOWNERS conventions.
 
 function patternToRegExp(pattern) {
     let p = pattern;
@@ -90,26 +91,51 @@ function patternToRegExp(pattern) {
 }
 
 async function loadOwners() {
-    let text;
+    let raw;
     try {
-        text = await readFile(OWNERS_FILE, 'utf8');
+        raw = await readFile(OWNERS_FILE, 'utf8');
     } catch {
         console.warn(`owners: no ${OWNERS_FILE}, every PR gets a random writer`);
         return [];
     }
-    return text
-        .split('\n')
-        .map((l) => l.replace(/#.*$/, '').trim())
-        .filter(Boolean)
-        .map((line) => {
-            const [pattern, ...logins] = line.split(/\s+/);
-            return {
-                pattern,
-                re: patternToRegExp(pattern),
-                logins: logins.map((l) => l.replace(/^@/, '')),
-            };
-        })
-        .filter((r) => r.logins.length);
+
+    let doc;
+    try {
+        doc = JSON.parse(raw);
+    } catch (err) {
+        // Better to assign at random than to fail the run over a stray comma.
+        say(`⚠️ \`${OWNERS_FILE}\` is not valid JSON (${err.message}) — ignoring it.`);
+        return [];
+    }
+
+    if (!Array.isArray(doc.rules)) {
+        say(`⚠️ \`${OWNERS_FILE}\` has no \`rules\` array — ignoring it.`);
+        return [];
+    }
+
+    const rules = [];
+    doc.rules.forEach((rule, i) => {
+        const where = `${OWNERS_FILE} rules[${i}]`;
+        if (typeof rule?.path !== 'string' || !rule.path.trim()) {
+            say(`⚠️ ${where}: missing \`path\` — skipped.`);
+            return;
+        }
+        const logins = (Array.isArray(rule.owners) ? rule.owners : [])
+            .filter((l) => typeof l === 'string' && l.trim())
+            .map((l) => l.trim().replace(/^@/, ''));
+        if (!logins.length) {
+            say(`⚠️ ${where} (\`${rule.path}\`): no owners — skipped.`);
+            return;
+        }
+        try {
+            rules.push({ pattern: rule.path, re: patternToRegExp(rule.path), logins });
+        } catch (err) {
+            say(`⚠️ ${where}: \`${rule.path}\` is not a usable pattern (${err.message}) — skipped.`);
+        }
+    });
+
+    console.log(`owners: ${rules.length} rule(s) from ${OWNERS_FILE}`);
+    return rules;
 }
 
 function ownersOf(rules, path) {
