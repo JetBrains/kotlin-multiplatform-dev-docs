@@ -183,7 +183,7 @@ Run the following command in the terminal:
 ```
 
 The **android (local)** option of the gutter run icon starts Android local tests. To use it,
-[set up Robolectric](#run-common-tests-as-android-local-tests).
+[set up Robolectric](#run-common-ui-tests-as-android-local-tests).
 
 </tab>
 <tab title="Desktop">
@@ -215,7 +215,7 @@ Run the following command in the terminal:
 >
 {style="tip"}
 
-### Run common tests as Android local tests
+### Run common UI tests as Android local tests
 
 Android local tests run on the JVM, so they need [Robolectric](https://robolectric.org/) to provide the Android framework.
 
@@ -294,14 +294,18 @@ To apply it only on Android, declare a base class for your tests with platform-s
 
 ## Migrate to Compose UI tests v2
 
+> Migrate existing tests with caution, or consider keeping them on the deprecated functions and using v2 only for new tests.
+> 
+> The v2 functions use a different default test dispatcher, which queues and runs coroutines in order instead of immediately.
+> As a result, a migrated test can still pass but no longer check the behavior it was written for.
+> If you migrate a test, make sure it still fails when the behavior it covers breaks.
+>
+{style="warning"}
+
 Starting with Compose Multiplatform 1.11.0, the functions that set up the test environment have v2 versions
 in the `androidx.compose.ui.test.v2` package.
 The previous versions from the `androidx.compose.ui.test` package, such as `runComposeUiTest()`, `runSkikoComposeUiTest()`,
 and `runDesktopComposeUiTest()`, are deprecated.
-
-The v2 functions use `StandardTestDispatcher` as the default test dispatcher instead of `UnconfinedTestDispatcher`.
-Launched coroutines are queued and run in order instead of immediately.
-This makes tests behave closer to production code and reveals timing issues that immediate execution can hide.
 
 To migrate your tests, replace the imports of the deprecated functions with their v2 versions. For example:
 
@@ -313,11 +317,15 @@ import androidx.compose.ui.test.runComposeUiTest
 import androidx.compose.ui.test.v2.runComposeUiTest
 ```
 
+The v2 functions use `StandardTestDispatcher` as the default test dispatcher instead of `UnconfinedTestDispatcher`.
+Launched coroutines are queued and run in order instead of immediately.
+This makes tests behave closer to production code and reveals timing issues that immediate execution can hide.
+
 Standard synchronization APIs, such as `waitForIdle()`, run the queued coroutines, so most tests work without other changes.
 If a test checks the result of a coroutine right after launching it, run the queued tasks before the assertion,
 for example, by calling `waitForIdle()` or `mainClock.advanceTimeBy()`.
 
-To run the composition in a custom coroutine context, pass it to the `effectContext` parameter of the `runComposeUiTest()` function.
+To run a composition in a custom coroutine context, pass it to the `effectContext` parameter ofthe `runComposeUiTest()` function.
 
 For more details and examples of common failures, see the [Jetpack Compose testing migration guide](https://developer.android.com/develop/ui/compose/testing/migrate-v2).
 
