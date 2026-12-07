@@ -1,5 +1,7 @@
 [//]: # (title: Repository configurations)
 
+<web-summary>Compare monorepo, two-, three-, and many-repository configurations for Kotlin Multiplatform apps and shared modules.</web-summary>
+
 This page describes ways to distribute the code of apps and shared modules between repositories
 along with use cases for each approach.
 
@@ -88,7 +90,7 @@ locally as part of the iOS build.
 This way, each library can be updated in the iOS app separately,
 and if there are multiple iOS apps, each app can receive its own set of libraries:
 
-![](umbrella-module-ios-repo.svg)
+![Diagram showing each iOS app repository with its own umbrella module that resolves a selected subset of published shared libraries and builds a separate iOS framework.](umbrella-module-ios-repo.svg)
 
 Alternatively, each app can have an additional repository containing the umbrella module, which publishes a prebuilt
 umbrella framework for the app:

@@ -1,8 +1,10 @@
 [//]: # (title: Umbrella module placement for iOS apps)
 
+<web-summary>Compare umbrella module placements for iOS apps and learn how placing the umbrella module in each iOS app repository can simplify library updates.</web-summary>
+
 When code is developed by several teams, it's usually split into libraries that are stored in
 different repositories and released on their own schedules.
-Same is true for Kotlin Multiplatform,
+The same is true for Kotlin Multiplatform,
 but for iOS apps the produced dependencies need to be combined into a single framework,
 an [umbrella framework](multiplatform-project-module-configurations.md#several-shared-modules) that depends on all shared modules.
 The location of the umbrella module that produces this framework determines how changes reach the iOS app.
@@ -78,7 +80,7 @@ When the iOS app is built, Xcode runs a Gradle task that resolves the library ve
 for the current build configuration, and embeds it into the app.
 This is essentially [direct integration](multiplatform-direct-integration.md) used with only the umbrella module.
 
-![](umbrella-module-ios-repo.svg)
+![Diagram showing an iOS app repository that contains an umbrella module, resolves published shared libraries, and builds a single iOS framework during the app build.](umbrella-module-ios-repo.svg)
 
 This setup solves the common problems described at the top:
 
@@ -121,8 +123,10 @@ This approach has the following limitations to keep in mind:
 
   The setup is usually manageable: the wrapper handles Gradle itself, and JDK tools such as SDKMAN! or mise can provide the required Java runtime.
   
-  > Using [Kotlin Toolchain](https://kotlin-toolchain.org) can also mitigate a lot of Gradle-related issues.
-  >
+  > Using [Kotlin Toolchain](https://kotlin-toolchain.org) can also mitigate a lot of Gradle-related issues,
+  > such as longer build times and managing the Gradle installation and configuration.
+  > Note that Kotlin Toolchain is in early development, and it may not be suitable for all projects.
+  > 
   {style="tip"}
 
 ### Set up the umbrella module

@@ -1,5 +1,7 @@
 [//]: # (title: Code sharing workflow)
 
+<web-summary>Compare local and remote ways for apps to consume Kotlin Multiplatform shared code and learn how to switch workflows during development.</web-summary>
+
 This page describes how apps can consume shared code during development.
 For an overview of all project configuration aspects, see [](multiplatform-project-configuration.md).
 For the available ways to connect a framework to an Xcode project, see [](multiplatform-ios-integration-overview.md).
@@ -88,7 +90,7 @@ other libraries use.
 To avoid unexpected changes, agree on versions of common dependencies across library teams,
 for example, by publishing a shared version catalog that all library projects use.
 
-The versions of Kotlin itself used to build each library is also important.
+The version of Kotlin used to build each library is also important.
 The Kotlin compiler can consume klib artifacts produced by the same or an earlier Kotlin version,
 but it isn't guaranteed to read klibs produced by a later version,
 and klibs produced by cinterop have no compatibility guarantees between Kotlin versions.

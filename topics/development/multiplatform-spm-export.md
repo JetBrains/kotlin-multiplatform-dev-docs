@@ -1,5 +1,7 @@
 [//]: # (title: Swift package export setup)
 
+<web-summary>Learn how to build and publish an XCFramework as a Swift Package Manager dependency for iOS apps.</web-summary>
+
 <tldr>
    This is a remote integration method. It can work for you if:<br/>
 
@@ -51,10 +53,8 @@ However, you can configure your project differently. Consider the following opti
     publishing the updated `Package.swift` file to the consumer repository. This may lead to conflicting updates of the
     consumer repository and so such a phase in CI can be difficult to maintain.
 
-> If your shared code consists of several libraries maintained by different teams, publishing a single umbrella
-> XCFramework requires a new framework release for every library update.
-> Consider building the umbrella framework in the iOS app repository instead.
-> For details, see [](multiplatform-ios-umbrella-module-placement.md).
+> If several libraries maintained by different teams are consumed by one iOS app, you need to use an umbrella module.
+> See [](multiplatform-ios-umbrella-module-placement.md).
 >
 {style="tip"}
 

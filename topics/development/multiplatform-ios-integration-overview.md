@@ -1,5 +1,7 @@
 [//]: # (title: iOS integration methods)
 
+<web-summary>Compare local and remote ways to integrate a Kotlin Multiplatform framework into an iOS app and choose the workflow that fits your team.</web-summary>
+
 You can integrate a Kotlin Multiplatform shared module into your iOS app. For that, you generate an [iOS framework](https://developer.apple.com/library/archive/documentation/MacOSX/Conceptual/BPFrameworks/Concepts/WhatAreFrameworks.html)
 from the shared module and then add it as a dependency to the iOS project:
 
@@ -50,8 +52,10 @@ Remote integration doesn't significantly change the workflow and build processes
 </tr>
 </table>
 
-As a start, you may want to use [KMMBridge](https://touchlab.co/trykmmbridge) – a set of build tools that greatly simplifies the
-remote distribution workflow. Alternatively, you can always set up a similar workflow on your own:
+As a start, you may want to use [KMMBridge](https://touchlab.co/trykmmbridge), a third-party tool from
+TouchLab that simplifies the remote distribution workflow.
+
+Alternatively, you can set up a similar workflow on your own:
 
 ![Remote artifact distribution](remote-artifact-distribution.svg){width=700}
 
@@ -124,11 +128,11 @@ process unchanged for iOS developers. However, this makes developing the Kotlin 
 One solution is to set up an additional workflow for local development, with a direct iOS dependency on the framework
 generated from the Kotlin Multiplatform module.
 
-The local workflow allows to immediately observe changes on iOS after rebuilding common Kotlin code.
+The local workflow allows you to immediately observe changes on iOS after rebuilding common Kotlin code.
 When a feature is ready, the developer can switch back to the remote workflow and publish their changes:
 first, the shared modules, then the apps with the updated dependency.
 
-For remote integration workflows, use Swift Package Manager. For local integration workflow, integrate
+For remote integration, use Swift Package Manager. For local integration, integrate
 the framework directly.
 
 <!-- This tutorial [TODO] describes how to switch workflows by choosing the corresponding scheme in Xcode:

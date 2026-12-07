@@ -1,5 +1,7 @@
 [//]: # (title: Choosing a configuration for your Kotlin Multiplatform project)
 
+<web-summary>Learn how to choose module, repository, dependency, and iOS integration configurations for a Kotlin Multiplatform project.</web-summary>
+
 When you add Kotlin Multiplatform to an existing project or start a new one, there are different ways to structure your
 code. Typically, you create one or more Kotlin Multiplatform shared modules and use them from your Android and iOS apps.
 

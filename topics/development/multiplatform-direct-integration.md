@@ -1,5 +1,7 @@
 [//]: # (title: Direct integration)
 
+<web-summary>Learn how to connect a Kotlin Multiplatform framework to an iOS app with direct integration using an Xcode build script.</web-summary>
+
 <tldr>
    This is a local integration method. It can work for you if:<br/>
 
