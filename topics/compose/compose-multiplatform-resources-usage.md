@@ -652,26 +652,31 @@ Access the raw files as shown in the [Raw files](#raw-files) section, then pass 
 Make sure the bytes are loaded before decoding them: decoding an empty byte array throws an exception.
 
 ```kotlin
-var bytes by remember { mutableStateOf(ByteArray(0)) }
+var bytesBitmap by remember { mutableStateOf(ByteArray(0)) }
+var bytesVector by remember { mutableStateOf(ByteArray(0)) }
 LaunchedEffect(Unit) {
     bytesBitmap = Res.readBytes("files/example.png")
     bytesVector = Res.readBytes("files/example.xml")
 }
-if (bytes.isNotEmpty()) {
-    Image(bytes.decodeToImageBitmap(), null)
-    Image(bytes.decodeToImageVector(LocalDensity.current), null)
+
+if (bytesBitmap.isNotEmpty()) {
+    Image(bytesBitmap.decodeToImageBitmap(), null)
+}
+
+if (bytesVector.isNotEmpty()) {
+    Image(bytesVector.decodeToImageVector(LocalDensity.current), null)
 }
 ```
 
 On every platform except Android, you can also turn an SVG file into a `Painter` object:
 
 ```kotlin
-var bytes by remember { mutableStateOf(ByteArray(0)) }
+var bytesSvg by remember { mutableStateOf(ByteArray(0)) }
 LaunchedEffect(Unit) {
     bytesSvg = Res.readBytes("files/example.svg")
 }
-if (bytes.isNotEmpty()) {
-    Image(bytes.decodeToSvgPainter(LocalDensity.current), null)
+if (bytesSvg.isNotEmpty()) {
+    Image(bytesSvg.decodeToSvgPainter(LocalDensity.current), null)
 }
 ```
 
