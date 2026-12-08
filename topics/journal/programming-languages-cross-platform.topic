@@ -341,8 +341,8 @@
 
         <p>
             These recommendations are based on team expertise, target platforms, UI strategy, performance requirements,
-            adoption flexibility, and ecosystem maturity. For more guidance, see
-            <a href="cross-platform-frameworks.topic" anchor="how-do-you-choose-the-right-cross-platform-app-development-framework-for-your-project">how to choose a cross-platform framework</a>.
+            adoption flexibility, and ecosystem maturity. For a more detailed analysis of the frameworks themselves,
+            see the <a href="cross-platform-frameworks.topic">cross-platform framework comparison</a>.
         </p>
 
         <table style="header-row">
