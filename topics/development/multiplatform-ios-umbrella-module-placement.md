@@ -132,8 +132,7 @@ This approach has the following limitations to keep in mind:
 ### Set up the umbrella module
 
 The following steps describe the general setup. For a complete example project with a library repository
-and an iOS app repository, see the [ios-side-umbrella](https://github.com/zsmb13/ios-side-umbrella) sample.
-<!--TODO the sample is in a personal repo, is it worth moving somewhere? -->
+and an iOS app repository, see the [ios-side-umbrella](https://github.com/kotlin-hands-on/ios-side-umbrella) sample.
 
 1. In the library repositories, publish each library with its iOS targets, for example, `iosArm64` and
    `iosSimulatorArm64`. See [](multiplatform-publish-lib-setup.md).
