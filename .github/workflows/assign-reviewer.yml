@@ -2,7 +2,7 @@ name: Assign TWr reviewer
 
 on:
   pull_request:
-    types: [opened, ready_for_review]
+    types: [opened, ready_for_review, synchronize]
   # Re-roll: comment "/reassign" (optionally "/reassign @login" to exclude someone).
   issue_comment:
     types: [created]
@@ -16,34 +16,30 @@ on:
         required: false
 
 permissions:
-  pull-requests: write
-  issues: write
   contents: read
 
 concurrency:
   group: assign-reviewer-${{ github.event.pull_request.number || github.event.issue.number || inputs.pr }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   assign:
     if: >-
       github.repository == 'JetBrains/kotlin-multiplatform-dev-docs' &&
+      (github.event_name != 'pull_request' ||
+       github.event.pull_request.head.repo.full_name == github.repository) &&
       (github.event_name != 'issue_comment' ||
-       (github.event.issue.pull_request && startsWith(github.event.comment.body, '/reassign')))
+       (github.event.issue.pull_request &&
+        startsWith(github.event.comment.body, '/reassign') &&
+        contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'),
+                 github.event.comment.author_association)))
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      # Default checkout. On a pull_request that is the merge commit, so the PR's own
-      # version of this script runs and the PR that adds it can test itself. On
-      # issue_comment and workflow_dispatch it is the default branch.
-      #
-      # Safe because this is `pull_request`, not `pull_request_target`: a PR from a fork
-      # gets no repository secrets, so a modified script would run with no token and fail
-      # rather than act. Same-repo branches do get the token, but those authors already
-      # have push access.
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
 
-      # Pinned, not read from .nvmrc: not every docs repo has one.
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -51,27 +47,33 @@ jobs:
       - name: Work out which PR, and whether this is a re-roll
         id: ctx
         env:
-          COMMENT: ${{ github.event.comment.body }}
+          EVENT: ${{ github.event_name }}
+          PR_FROM_PULL: ${{ github.event.pull_request.number }}
+          PR_FROM_COMMENT: ${{ github.event.issue.number }}
+          PR_FROM_INPUT: ${{ inputs.pr }}
+          EXCLUDE_INPUT: ${{ inputs.exclude }}
         run: |
-          case "${{ github.event_name }}" in
-            pull_request)
-              echo "pr=${{ github.event.pull_request.number }}" >> "$GITHUB_OUTPUT"
-              echo "force=0" >> "$GITHUB_OUTPUT"
-              echo "exclude=" >> "$GITHUB_OUTPUT"
-              ;;
-            issue_comment)
-              echo "pr=${{ github.event.issue.number }}" >> "$GITHUB_OUTPUT"
-              echo "force=1" >> "$GITHUB_OUTPUT"
-              printf 'exclude=%s\n' \
-                "$(printf '%s' "$COMMENT" | grep -oE '@[A-Za-z0-9-]+' | tr -d '@' | paste -sd, -)" \
-                >> "$GITHUB_OUTPUT"
-              ;;
-            workflow_dispatch)
-              echo "pr=${{ inputs.pr }}" >> "$GITHUB_OUTPUT"
-              echo "force=1" >> "$GITHUB_OUTPUT"
-              echo "exclude=${{ inputs.exclude }}" >> "$GITHUB_OUTPUT"
-              ;;
+          set -euo pipefail
+          case "$EVENT" in
+            pull_request)      pr="$PR_FROM_PULL";    force=0; exclude="" ;;
+            issue_comment)     pr="$PR_FROM_COMMENT"; force=1; exclude="" ;;
+            workflow_dispatch) pr="$PR_FROM_INPUT";   force=1; exclude="$EXCLUDE_INPUT" ;;
+            *) echo "Unexpected event: $EVENT" >&2; exit 1 ;;
           esac
+
+          # Digits only. Anything else is not a PR number.
+          case "$pr" in
+            ''|*[!0-9]*) echo "Not a PR number: '$pr'" >&2; exit 1 ;;
+          esac
+
+          # GitHub logins are letters, digits and hyphens; commas separate them.
+          exclude=$(printf '%s' "$exclude" | tr -cd 'A-Za-z0-9,-')
+
+          {
+            echo "pr=$pr"
+            echo "force=$force"
+            echo "exclude=$exclude"
+          } >> "$GITHUB_OUTPUT"
 
       - name: Assign
         env:
@@ -80,9 +82,19 @@ jobs:
           FORCE: ${{ steps.ctx.outputs.force }}
           EXCLUDE: ${{ steps.ctx.outputs.exclude }}
 
-          # The GitHub team that counts as "the technical writers".
+          EVENT_NAME: ${{ github.event_name }}
+          COMMENT_BODY: ${{ github.event.comment.body }}
+
           TEAM_SLUG: org-ked-technical-writing
 
-          # "1" = work out the pick and report it, touch nothing. Start here.
           DRY_RUN: "1"
-        run: node .github/scripts/pick-reviewer.mjs
+        run: |
+          # Because the checkout above is pinned to the default branch, a run triggered
+          # before this has been merged there has no script to run. Say so and stop,
+          # rather than failing a PR with a red check.
+          if [ ! -f .github/scripts/pick-reviewer.mjs ]; then
+            echo "pick-reviewer.mjs is not on the default branch yet — nothing to do." \
+              | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          node .github/scripts/pick-reviewer.mjs

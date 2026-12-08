@@ -1,27 +1,19 @@
 // Picks a technical-writer reviewer for a PR.
-//
-// The rule, in order:
-//   1. Who owns the changed files, per .github/twr-owners.json?
-//   2. Drop the author, anyone in `neverAssign`, and anyone excluded by /reassign.
-//   3. An owner is left -> assign one of them (at random if several).
-//      No owner is left -> assign a random writer from the GitHub team.
-//
-// There is no scoring and no notion of who is busy. Ownership and randomness are the
-// only inputs. Vacation handling is deliberately not here yet — see START-HERE.md.
-//
-// Env: GH_TOKEN, PR_NUMBER, DRY_RUN, FORCE, EXCLUDE, TEAM_SLUG.
 
 import { readFile, appendFile } from 'node:fs/promises';
 
 const API = 'https://api.github.com';
-const SLUG = process.env.GITHUB_REPOSITORY ?? 'JetBrains/kotlin-multiplatform-dev-docs';
+const SLUG = process.env.GITHUB_REPOSITORY;   // set by Actions; same script in every repo
 const PR = Number(process.env.PR_NUMBER);
 const DRY_RUN = process.env.DRY_RUN === '1';
 const FORCE = process.env.FORCE === '1';
-const EXCLUDED = new Set(
-    (process.env.EXCLUDE ?? '').split(',').map((s) => s.trim()).filter(Boolean));
 
 const OWNERS_FILE = '.github/twr-owners.json';
+
+const norm = (s) => String(s ?? '').trim().replace(/^@/, '').toLowerCase();
+
+const EXCLUDED = new Set(
+    (process.env.EXCLUDE ?? '').split(',').map(norm).filter(Boolean));
 
 const out = [];
 const say = (line) => { console.log(line); out.push(line); };
@@ -65,10 +57,6 @@ async function paginate(path) {
 }
 
 // ------------------------------------------------------------------ owners
-//
-// .github/twr-owners.json: { "rules": [ { "path": ..., "owners": [...] } ] }.
-// The list is ordered; for one file the last matching rule wins. Across the PR's files
-// every matched owner is collected. Path patterns follow CODEOWNERS conventions.
 
 function patternToRegExp(pattern) {
     let p = pattern;
@@ -87,16 +75,17 @@ function patternToRegExp(pattern) {
         .replace(/\u0000\//g, '(?:.*/)?')
         .replace(/\/?\u0000/g, '(?:/.*)?');
 
-    return new RegExp((anchored ? '^' : '(?:^|.*/)') + body + '(?:/.*)?$');
+    return new RegExp((anchored ? '^' : '(?:^|.*/)') + body + '(?:/.*)?$', 'i');
 }
 
 async function loadOwners() {
+    const empty = { rules: [], neverAssign: [], todo: [] };
     let raw;
     try {
         raw = await readFile(OWNERS_FILE, 'utf8');
     } catch {
         console.warn(`owners: no ${OWNERS_FILE}, every PR gets a random writer`);
-        return { rules: [], neverAssign: [] };
+        return empty;
     }
 
     let doc;
@@ -105,34 +94,43 @@ async function loadOwners() {
     } catch (err) {
         // Better to assign at random than to fail the run over a stray comma.
         say(`⚠️ \`${OWNERS_FILE}\` is not valid JSON (${err.message}) — ignoring it.`);
-        return { rules: [], neverAssign: [] };
+        return empty;
     }
 
     if (!Array.isArray(doc.rules)) {
         say(`⚠️ \`${OWNERS_FILE}\` has no \`rules\` array — ignoring it.`);
-        return { rules: [], neverAssign: [] };
+        return empty;
     }
 
     const neverAssign = (Array.isArray(doc.neverAssign) ? doc.neverAssign : [])
         .filter((l) => typeof l === 'string' && l.trim())
-        .map((l) => l.trim().replace(/^@/, ''));
+        .map(norm);
 
     const rules = [];
+    const todo = [];
     doc.rules.forEach((rule, i) => {
         const where = `${OWNERS_FILE} rules[${i}]`;
         if (typeof rule?.path !== 'string' || !rule.path.trim()) {
             say(`⚠️ ${where}: missing \`path\` — skipped.`);
             return;
         }
-        const logins = (Array.isArray(rule.owners) ? rule.owners : [])
+        if (!Array.isArray(rule.owners)) {
+            say(`⚠️ ${where} (\`${rule.path}\`): \`owners\` is not a list — skipped.`);
+            return;
+        }
+        const all = rule.owners
             .filter((l) => typeof l === 'string' && l.trim())
-            .map((l) => l.trim().replace(/^@/, ''));
-        if (!logins.length) {
-            say(`⚠️ ${where} (\`${rule.path}\`): no owners — skipped.`);
+            .map(norm);
+        const teams = all.filter((l) => l.includes('/'));
+        const logins = all.filter((l) => !l.includes('/'));
+        if (!logins.length && !teams.length) {
+            if (rule.todo) todo.push(rule.path);
+            console.log(`owners: ${rule.path} has no owners yet — skipped`
+                + (rule.todo ? ` (todo: ${rule.todo})` : ''));
             return;
         }
         try {
-            rules.push({ pattern: rule.path, re: patternToRegExp(rule.path), logins });
+            rules.push({ pattern: rule.path, re: patternToRegExp(rule.path), logins, teams });
         } catch (err) {
             say(`⚠️ ${where}: \`${rule.path}\` is not a usable pattern (${err.message}) — skipped.`);
         }
@@ -140,7 +138,7 @@ async function loadOwners() {
 
     console.log(`owners: ${rules.length} rule(s) from ${OWNERS_FILE}`
         + (neverAssign.length ? `, ${neverAssign.length} never-assign` : ''));
-    return { rules, neverAssign };
+    return { rules, neverAssign, todo };
 }
 
 function ownersOf(rules, path) {
@@ -152,35 +150,60 @@ function ownersOf(rules, path) {
 
 // -------------------------------------------------------------------- main
 
+if (!process.env.GH_TOKEN) {
+    say('_No token available (most likely a fork PR) — no reviewer assigned._');
+    await finish();
+}
+
 const pr = await api(`/repos/${SLUG}/pulls/${PR}`);
+
+// Never touch a PR that is closed or merged, however the run was triggered.
+if (pr.state !== 'open') {
+    say(`**Skipped:** PR is ${pr.merged_at ? 'merged' : pr.state}.`);
+    await finish();
+}
+
 const files = await paginate(`/repos/${SLUG}/pulls/${PR}/files`);
 const paths = files.map((f) => f.filename);
 const author = pr.user.login;
+const authorKey = norm(author);
 
-// ---- a re-roll drops whoever is on the PR now, and never picks them again ----
-if (FORCE) {
-    const current = [...new Set([
-        ...pr.requested_reviewers.map((r) => r.login),
-        ...pr.assignees.map((a) => a.login),
-    ])];
-    for (const login of current) EXCLUDED.add(login);
-    if (current.length) {
-        say(`Re-roll: dropping ${current.map((l) => '@' + l).join(', ')}.`);
-        if (!DRY_RUN) {
-            await api(`/repos/${SLUG}/pulls/${PR}/requested_reviewers`,
-                { method: 'DELETE', body: { reviewers: current } });
-            for (const login of current) {
-                await api(`/repos/${SLUG}/issues/${PR}/assignees`,
-                    { method: 'DELETE', body: { assignees: [login] } });
-            }
-        }
+// ---- "/reassign @someone": parse the comment here, not in shell ----
+
+if (process.env.EVENT_NAME === 'issue_comment') {
+    const firstLine = (process.env.COMMENT_BODY ?? '').split(/\r?\n/)[0].trim();
+    const m = /^\/reassign(?:\s+(.*))?$/.exec(firstLine);
+    if (!m) {
+        say(`**Skipped:** not a \`/reassign\` command.`);
+        await finish();
+    }
+    for (const [, login] of (m[1] ?? '')
+        .matchAll(/@([A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?)\b/g)) {
+        EXCLUDED.add(norm(login));
     }
 }
 
 const org = SLUG.split('/')[0];
 const members = await paginate(`/orgs/${org}/teams/${process.env.TEAM_SLUG}/members`);
-const team = new Set(members.map((m) => m.login));
+const team = new Map(members.map((m) => [norm(m.login), m.login]));
 console.log(`team ${process.env.TEAM_SLUG}: ${members.length} members`);
+
+// ---- a re-roll will not pick whoever is on the PR now ----
+
+const dropReviewers = FORCE
+    ? pr.requested_reviewers.map((r) => r.login)
+        .filter((l) => team.has(norm(l)) && norm(l) !== authorKey)
+    : [];
+const dropAssignees = FORCE
+    ? pr.assignees.map((a) => a.login)
+        .filter((l) => team.has(norm(l)) && norm(l) !== authorKey)
+    : [];
+
+if (FORCE) {
+    for (const l of [...dropReviewers, ...dropAssignees]) EXCLUDED.add(norm(l));
+    const shown = [...new Set([...dropReviewers, ...dropAssignees])];
+    if (shown.length) say(`Re-roll: dropping ${shown.map((l) => '@' + l).join(', ')}.`);
+}
 
 // ---- should we touch this PR at all? ----
 if (!FORCE) {
@@ -190,7 +213,7 @@ if (!FORCE) {
 
     const reason =
         pr.draft ? 'PR is a draft'
-            : !team.has(author) ? `author @${author} is not on the TWr team`
+            : !team.has(authorKey) ? `author @${author} is not on the TWr team`
                 : pr.user.type === 'Bot' ? 'bot-authored PR'
                     : labels.includes('no-auto-review') ? 'label no-auto-review'
                         : labels.includes('release') ? 'label release'
@@ -205,34 +228,39 @@ if (!FORCE) {
 }
 
 // ---- the owners file ----
-const { rules: ownerRules, neverAssign } = await loadOwners();
+const { rules: ownerRules, neverAssign, todo } = await loadOwners();
 const never = new Set(neverAssign);
 
 // ---- who could review ----
-const blocked = [...never].filter((l) => team.has(l));
-const eligible = [...team].filter((login) =>
-    login !== author && !EXCLUDED.has(login) && !never.has(login));
+const blocked = [...never].filter((l) => team.has(l)).map((l) => team.get(l));
+const eligible = [...team.keys()].filter((key) =>
+    key !== authorKey && !EXCLUDED.has(key) && !never.has(key));
 
 // ---- who owns the changed files ----
-const ownerHits = new Map();        // login -> the paths in this PR they own
+const ownerHits = new Map();        // lowercased login -> the paths in this PR they own
+let teamOwned = false;              // a winning rule said "anyone on the team"
 for (const path of paths) {
     const rule = ownersOf(ownerRules, path);
     if (!rule) continue;
-    for (const login of rule.logins) {
-        if (!ownerHits.has(login)) ownerHits.set(login, []);
-        ownerHits.get(login).push(path);
+    if (rule.teams.length) teamOwned = true;
+    for (const key of rule.logins) {
+        if (!ownerHits.has(key)) ownerHits.set(key, []);
+        ownerHits.get(key).push(path);
     }
 }
 
 // An owner who has left the team, or who is the author, cannot be assigned.
-const eligibleOwners = [...ownerHits.keys()].filter((l) => eligible.includes(l));
-const unknownOwners = [...ownerHits.keys()].filter((l) => !team.has(l));
+const eligibleOwners = [...ownerHits.keys()].filter((key) => eligible.includes(key));
+const unknownOwners = [...ownerHits.keys()].filter((key) => !team.has(key));
 
 const pool = eligibleOwners.length ? eligibleOwners : eligible;
-const basis = eligibleOwners.length ? 'owner of the changed files' : 'random (no owner available)';
+const basis = eligibleOwners.length ? 'owner of the changed files'
+    : teamOwned ? 'random (these files belong to the whole team)'
+        : 'random (no owner available)';
 
 if (pool.length === 0) {
     say('**No reviewer available.** Nobody on the team is eligible for this PR.');
+    if (FORCE) say('Nobody was removed — the PR is unchanged.');
     if (!DRY_RUN) {
         await api(`/repos/${SLUG}/issues/${PR}/labels`,
             { method: 'POST', body: { labels: ['needs-reviewer'] } });
@@ -240,18 +268,21 @@ if (pool.length === 0) {
     await finish();
 }
 
-const pick = pool[Math.floor(Math.random() * pool.length)];
+const pickKey = pool[Math.floor(Math.random() * pool.length)];
+const pick = team.get(pickKey);
 
 // ---- report ----
 say(`### Reviewer: @${pick}`);
 say(`Chosen as: **${basis}**${pool.length > 1 ? ` — at random from ${pool.length}` : ''}`);
 
-if (ownerHits.has(pick)) {
-    const owned = ownerHits.get(pick);
+if (ownerHits.has(pickKey)) {
+    const owned = ownerHits.get(pickKey);
     const shown = owned.slice(0, 5).map((p) => `\`${p}\``).join(', ');
     say(`\nOwns ${owned.length} of ${paths.length} changed file(s): ${shown}${owned.length > 5 ? ', …' : ''}`);
 } else if (ownerHits.size) {
-    say(`\nOwners of these files could not be assigned: ${[...ownerHits.keys()].map((l) => '@' + l).join(', ')}`);
+    say(`\nOwners of these files could not be assigned: ${[...ownerHits.keys()].map((l) => '@' + (team.get(l) ?? l)).join(', ')}`);
+} else if (teamOwned) {
+    say(`\nThese files are owned by the team rather than one person.`);
 } else if (ownerRules.length) {
     say(`\nNo owner is listed for the changed files.`);
 }
@@ -262,20 +293,39 @@ if (blocked.length) {
     say(`\nNever auto-assigned (\`neverAssign\`): ${blocked.map((l) => '@' + l).join(', ')}`);
 }
 
-// Always stated, so a run that read an old or empty owners file is obvious at a glance
-// rather than looking like a bug in the picking.
 say(`\n<sub>Read ${ownerRules.length} rule(s) and ${neverAssign.length} \`neverAssign\` entr`
     + `${neverAssign.length === 1 ? 'y' : 'ies'} from \`${OWNERS_FILE}\`. `
-    + `Team \`${process.env.TEAM_SLUG}\`: ${team.size} member(s), ${eligible.length} eligible here.</sub>`);
+    + `Team \`${process.env.TEAM_SLUG}\`: ${team.size} member(s), ${eligible.length} eligible here.`
+    + (todo.length ? ` **${todo.length} rule(s) still need a GitHub login.**` : '')
+    + `</sub>`);
 
 if (DRY_RUN) {
     say('\n_Dry run — nobody was assigned._');
     await finish();
 }
 
+// ---- act: remove the old pick only now that there is a new one ----
+if (dropReviewers.length) {
+    await api(`/repos/${SLUG}/pulls/${PR}/requested_reviewers`,
+        { method: 'DELETE', body: { reviewers: dropReviewers } });
+}
+for (const login of dropAssignees) {
+    await api(`/repos/${SLUG}/issues/${PR}/assignees`,
+        { method: 'DELETE', body: { assignees: [login] } });
+}
+
 await api(`/repos/${SLUG}/pulls/${PR}/requested_reviewers`,
     { method: 'POST', body: { reviewers: [pick] } });
-await api(`/repos/${SLUG}/issues/${PR}/assignees`,
-    { method: 'POST', body: { assignees: [pick] } });
+
+try {
+    const res = await api(`/repos/${SLUG}/issues/${PR}/assignees`,
+        { method: 'POST', body: { assignees: [pick] } });
+    if (!res?.assignees?.some((a) => norm(a.login) === pickKey)) {
+        say(`\n⚠️ @${pick} was asked to review but could not be set as assignee `
+            + `(probably no write access to this repository).`);
+    }
+} catch (err) {
+    say(`\n⚠️ @${pick} was asked to review, but setting the assignee failed: ${err.message}`);
+}
 
 await finish();
