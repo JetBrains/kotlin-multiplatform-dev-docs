@@ -163,7 +163,7 @@ Follow the [Kotlin Toolchain getting started guide](kotlin-toolchain.md) to conf
 
 ### Try Kotlin Multiplatform
 
-Follow the [Kotlin Multiplatform quickstart](quickstart.md) to create and run your first multiplatform application.
+See [Get started with Kotlin Multiplatform](get-started.topic) for ways to create and run your first multiplatform application.
 
 ### Add Kotlin Multiplatform to an existing project
 
