@@ -161,9 +161,23 @@ function ownersOf(rules, path) {
 
 // -------------------------------------------------------------------- main
 
-if (!process.env.GH_TOKEN) {
-    say('_No token available (most likely a fork PR) — no reviewer assigned._');
-    await finish();
+if (!process.env.GH_TOKEN || !SLUG || !Number.isInteger(PR) || PR <= 0) {
+    throw new Error('Missing or invalid required env vars: GH_TOKEN, GITHUB_REPOSITORY, PR_NUMBER.');
+}
+
+// ---- "/reassign @someone": parse the comment before making any API calls ----
+
+if (process.env.EVENT_NAME === 'issue_comment') {
+    const firstLine = (process.env.COMMENT_BODY ?? '').split(/\r?\n/)[0].trim();
+    const m = /^\/reassign(?:\s+(.*))?$/.exec(firstLine);
+    if (!m) {
+        say(`**Skipped:** not a \`/reassign\` command.`);
+        await finish();
+    }
+    for (const [, login] of (m[1] ?? '')
+        .matchAll(/@([A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?)\b/g)) {
+        EXCLUDED.add(norm(login));
+    }
 }
 
 const pr = await api(`/repos/${SLUG}/pulls/${PR}`);
@@ -178,21 +192,6 @@ const files = await paginate(`/repos/${SLUG}/pulls/${PR}/files`);
 const paths = files.map((f) => f.filename);
 const author = pr.user.login;
 const authorKey = norm(author);
-
-// ---- "/reassign @someone": parse the comment here, not in shell ----
-
-if (process.env.EVENT_NAME === 'issue_comment') {
-    const firstLine = (process.env.COMMENT_BODY ?? '').split(/\r?\n/)[0].trim();
-    const m = /^\/reassign(?:\s+(.*))?$/.exec(firstLine);
-    if (!m) {
-        say(`**Skipped:** not a \`/reassign\` command.`);
-        await finish();
-    }
-    for (const [, login] of (m[1] ?? '')
-        .matchAll(/@([A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?)\b/g)) {
-        EXCLUDED.add(norm(login));
-    }
-}
 
 const { team, rules: ownerRules, neverAssign, todo } = await loadOwners();
 const never = new Set(neverAssign);
@@ -212,11 +211,10 @@ const dropAssignees = FORCE
     ? pr.assignees.map((a) => a.login)
         .filter((l) => team.has(norm(l)) && norm(l) !== authorKey)
     : [];
+const currentTwr = [...new Set([...dropReviewers, ...dropAssignees])];
 
 if (FORCE) {
-    for (const l of [...dropReviewers, ...dropAssignees]) EXCLUDED.add(norm(l));
-    const shown = [...new Set([...dropReviewers, ...dropAssignees])];
-    if (shown.length) say(`Re-roll: dropping ${shown.map((l) => '@' + l).join(', ')}.`);
+    for (const l of currentTwr) EXCLUDED.add(norm(l));
 }
 
 // ---- should we touch this PR at all? ----
@@ -225,10 +223,10 @@ if (!FORCE) {
     const changed = files.reduce((n, f) => n + f.additions + f.deletions, 0);
     const docsOnly = files.every((f) => /\.(md|topic|txt)$/i.test(f.filename));
 
-    const reason =
+    let reason =
         pr.draft ? 'PR is a draft'
-            : !team.has(authorKey) ? `author @${author} is not on the TWr team`
-                : pr.user.type === 'Bot' ? 'bot-authored PR'
+            : pr.user.type === 'Bot' ? 'bot-authored PR'
+                : !team.has(authorKey) ? `author @${author} is not on the TWr team`
                     : labels.includes('no-auto-review') ? 'label no-auto-review'
                         : labels.includes('release') ? 'label release'
                             : /^(release|rc|hotfix)\//.test(pr.head.ref) ? `release branch ${pr.head.ref}`
@@ -237,6 +235,16 @@ if (!FORCE) {
                                         ? `already assigned to ${pr.requested_reviewers.map((r) => '@' + r.login).join(', ')}`
                                         : (changed <= 3 && docsOnly) ? `one-liner (${changed} changed lines, docs only)`
                                             : null;
+
+    if (!reason) {
+        const reviews = await paginate(`/repos/${SLUG}/pulls/${PR}/reviews`);
+        const reviewers = [...new Set(reviews
+            .map((r) => r.user?.login)
+            .filter((l) => l && norm(l) !== authorKey))];
+        if (reviewers.length) {
+            reason = `already reviewed by ${reviewers.map((l) => '@' + l).join(', ')}`;
+        }
+    }
 
     if (reason) { say(`**Skipped:** ${reason}`); await finish(); }
 }
@@ -282,6 +290,9 @@ const pickKey = pool[Math.floor(Math.random() * pool.length)];
 const pick = team.get(pickKey);
 
 // ---- report ----
+if (FORCE && currentTwr.length) {
+    say(`Re-roll: dropping ${currentTwr.map((l) => '@' + l).join(', ')}.`);
+}
 say(`### Reviewer: @${pick}`);
 say(`Chosen as: **${basis}**${pool.length > 1 ? ` — at random from ${pool.length}` : ''}`);
 
