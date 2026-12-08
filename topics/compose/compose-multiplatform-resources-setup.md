@@ -95,7 +95,7 @@ Learn more about customizing access to resources in [Access and usage](compose-m
 ### Resources in an Android library target
 
 To include multiplatform resources in the Android library target, enable Android resources in 
-the `kotlin { android {} }` block:
+the `kotlin.android {}` block:
 
 ```kotlin
 kotlin {
@@ -166,13 +166,13 @@ Different types of qualifiers can be applied together.
 For example, `drawable-en-rUS-mdpi-dark` is an image for the English language in the United States region, suitable for
 160 DPI screens in the dark theme.
 
+When looking for resources that match qualifiers requested from the code, Compose Multiplatform uses the following rules:
 * If no resource matches the requested language or theme, the default resource (without a qualifier) is used instead.
   For languages with multiple scripts, see [Fallback for languages with multiple scripts](#fallback-for-languages-with-multiple-scripts).
 * If no resource matches the requested density, Compose Multiplatform looks for a [resource with the closest density
   value](#density-qualifier).
   If there are no resources with a specified density, Compose uses the default resource.
-* When looking for a matching resource, Compose Multiplatform filters out resources based on the priority of the qualifiers
-  until only one resource is left.
+* Resources are filtered out in the order of qualifiers' priorities until only one resource is left.
 
   For example, if only one resource matches the requested language, it is used even if its theme or density qualifier
   doesn't match.
@@ -251,6 +251,13 @@ If there is no resource for a specific density, the library looks for the closes
 then for the closest lower density, and only then uses the default resource (without a qualifier).
 For example, on a 1.5x screen with only `drawable`, `drawable-mdpi`, and `drawable-xxhdpi` directories, Compose uses 
 the image from `drawable-xxhdpi` directory.
+
+## Publication
+
+Starting with Compose Multiplatform 1.6.10, all necessary resources are included in the publication
+maven artifacts.
+
+To enable this functionality, your project needs to use Kotlin 2.0.0 or newer and Gradle 7.6 or newer.
 
 ## What's next?
 

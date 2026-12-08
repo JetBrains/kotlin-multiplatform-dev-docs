@@ -134,11 +134,14 @@ actual object LocalAppLocale {
 
     @Composable
     actual fun Provider(value: String?, content: @Composable () -> Unit) {
+        // Updates the app languages that iOS reports in `NSLocale.preferredLanguages`
         if (value == null) {
             NSUserDefaults.standardUserDefaults.removeObjectForKey(LANG_KEY)
         } else {
             NSUserDefaults.standardUserDefaults.setObject(arrayListOf(value), LANG_KEY)
         }
+
+        // Reads the locale back, so that `null` resolves to the current system locale
         val new = NSLocale.preferredLanguages.first() as String
         CompositionLocalProvider(LocalAppLocale provides new) {
             content()
@@ -160,6 +163,7 @@ actual object LocalAppLocale {
 
     @Composable
     actual fun Provider(value: String?, content: @Composable () -> Unit) {
+        // Saves the system locale before the first override, so that `null` can restore it
         if (default == null) {
             default = Locale.getDefault()
         }
@@ -167,6 +171,8 @@ actual object LocalAppLocale {
             null -> default!!
             else -> Locale.forLanguageTag(value.replace('_', '-'))
         }
+
+        // Updates the locale for code that reads `Locale.getDefault()`
         Locale.setDefault(new)
         CompositionLocalProvider(LocalAppLocale provides new.toLanguageTag()) {
             content()
@@ -189,6 +195,7 @@ actual object LocalAppLocale {
 
     @Composable
     actual fun Provider(value: String?, content: @Composable () -> Unit) {
+        // Updates the locale that the browser reports in `navigator.languages`
         updateCustomLocale(value?.replace('_', '-'))
         CompositionLocalProvider(LocalAppLocale provides Locale.current) {
             content()
@@ -196,6 +203,8 @@ actual object LocalAppLocale {
     }
 }
 
+// Sets the value returned by the `navigator.languages` override in `index.html`
+// and dispatches the `languagechange` event, so that Compose reads the browser locale again
 @OptIn(ExperimentalWasmJsInterop::class)
 private fun updateCustomLocale(value: String?) {
     js(
@@ -208,9 +217,6 @@ private fun updateCustomLocale(value: String?) {
     )
 }
 ```
-
-Compose caches the browser locale and reads it again only when the `languagechange` event is dispatched.
-Without the event, the custom locale is ignored.
 
 > Starting with Compose Multiplatform 1.13.0, setting `window.__customLocale` without dispatching the `languagechange` event
 > no longer changes the locale.
@@ -227,7 +233,10 @@ application reads the overridden `navigator.languages` property:
         <meta charset="UTF-8">
         ...
         <script>
+            // Saves the original read-only property, so that the new getter can fall back to the browser languages
             var currentLanguagesImplementation = Object.getOwnPropertyDescriptor(Navigator.prototype, "languages");
+
+            // Returns the custom locale set by the app, or the browser languages if there is none
             var newLanguagesImplementation = Object.assign({}, currentLanguagesImplementation, {
                 get: function () {
                     if (window.__customLocale) {
@@ -238,6 +247,7 @@ application reads the overridden `navigator.languages` property:
                 }
             });
     
+            // Replaces the property for every navigator object
             Object.defineProperty(Navigator.prototype, "languages", newLanguagesImplementation)
         </script>
         ...

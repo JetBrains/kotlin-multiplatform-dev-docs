@@ -793,7 +793,7 @@ val uri = Res.getUri("files/myDir/someFile.bin")
 The format of the URI depends on the platform:
 
 | Platform | URI example                                                                                                                                                                                                             |
-|----------|:------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+|----------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | Android  | `file:///android_asset/composeResources/<package of the Res class>/files/myDir/someFile.bin`                                                                                                                            |
 | Desktop  | `jar:file:/<path to the application JAR>!/composeResources/<package of the Res class>/files/myDir/someFile.bin` in a packaged application, or </br> `file:/<path to the resources directory>/composeResources/<package of the Res class>/files/myDir/someFile.bin` when the resources are not packed into a JAR, for example, in tests |
 | iOS      | `file:///<path to the application bundle>/compose-resources/composeResources/<package of the Res class>/files/myDir/someFile.bin`                                                                                       |
