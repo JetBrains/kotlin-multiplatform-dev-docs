@@ -51,39 +51,16 @@
         popular technologies, and real-life case studies.
     </web-summary>
 
-    <tip>
-        <p><b>TL;DR</b></p>
-
-        <p>
-            There is no universally best language for cross-platform development. The right choice depends on your
-            team's existing skills, target platforms, UI requirements, and performance needs. Each language's
-            cross-platform capabilities also depend on its frameworks and tooling ecosystem.
-        </p>
-
-        <p><b>Quick guide:</b></p>
-
-        <list type="bullet">
-            <li>
-                <b>Kotlin:</b> Best suited to teams in the Kotlin ecosystem that want to share application logic and,
-                with Compose Multiplatform, UI across platforms.
-            </li>
-            <li>
-                <b>JavaScript:</b> Best suited to web-first teams using React Native or Ionic to expand into mobile
-                development.
-            </li>
-            <li>
-                <b>Dart:</b> Best suited to teams using Flutter to build a fully shared, consistently rendered UI.
-            </li>
-            <li>
-                <b>C#:</b> Best suited to Microsoft and .NET teams building enterprise desktop and mobile
-                applications with .NET MAUI.
-            </li>
-            <li>
-                <b>C++:</b> Best suited to performance-critical applications, embedded systems, and desktop software
-                with complex rendering requirements.
-            </li>
-        </list>
-    </tip>
+    <tldr>
+        <p>Choose a language and framework based on your team's skills, target platforms, UI requirements,
+            and performance needs.</p>
+        <p><b>Kotlin:</b> Share application logic across platforms and optionally share UI with Compose Multiplatform.</p>
+        <p><b>JavaScript:</b> Build on your team's web expertise to develop mobile apps with React Native or Ionic.</p>
+        <p><b>Dart:</b> Share UI across platforms with Flutter.</p>
+        <p><b>C#:</b> Build enterprise desktop and mobile apps with .NET MAUI.</p>
+        <p><b>C++:</b> Consider it for performance-critical apps, embedded systems, or desktop software with complex
+            rendering requirements.</p>
+    </tldr>
 
     <p>You’ve probably started to notice the term <a href="cross-platform-mobile-development.topic">cross-platform
         development</a> popping up more and more frequently these days. Indeed, cross-platform programming is becoming
@@ -364,8 +341,8 @@
 
         <p>
             These recommendations are based on team expertise, target platforms, UI strategy, performance requirements,
-            adoption flexibility, and ecosystem maturity. For a more detailed analysis of the frameworks themselves,
-            see the <a href="cross-platform-frameworks.topic">cross-platform framework comparison</a>.
+            adoption flexibility, and ecosystem maturity. For more guidance, see
+            <a href="cross-platform-frameworks.topic" anchor="how-do-you-choose-the-right-cross-platform-app-development-framework-for-your-project">how to choose a cross-platform framework</a>.
         </p>
 
         <table style="header-row">
