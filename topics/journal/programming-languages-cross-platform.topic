@@ -53,12 +53,13 @@
 
     <tldr>
         <p>Choose a language and framework based on your team's skills, target platforms, UI requirements,
-            and performance needs.</p>
-        <p><b>Kotlin:</b> Share application logic across platforms and optionally share UI with Compose Multiplatform.</p>
-        <p><b>JavaScript:</b> Build on your team's web expertise to develop mobile apps with React Native or Ionic.</p>
-        <p><b>Dart:</b> Share UI across platforms with Flutter.</p>
-        <p><b>C#:</b> Build enterprise desktop and mobile apps with .NET MAUI.</p>
-        <p><b>C++:</b> Consider it for performance-critical apps, embedded systems, or desktop software with complex
+            and performance needs:</p>
+        <p><b>Kotlin:</b> For teams in the Kotlin ecosystem that want to share application logic and,
+            with Compose Multiplatform, UI across platforms.</p>
+        <p><b>JavaScript:</b> For web-first teams using React Native or Ionic to expand into mobile development.</p>
+        <p><b>Dart:</b> For teams using Flutter to build a fully shared, consistently rendered UI.</p>
+        <p><b>C#:</b> For Microsoft and .NET teams building enterprise desktop and mobile applications with .NET MAUI.</p>
+        <p><b>C++:</b> For performance-critical applications, embedded systems, and desktop software with complex
             rendering requirements.</p>
     </tldr>
 
