@@ -65,9 +65,7 @@
 ]]>
     </include-in-head>
 
-    <tip>
-        <p><b>TL;DR</b></p>
-
+    <tldr>
         <p>
             This page compares seven cross-platform app development frameworks: Kotlin Multiplatform
             (Kotlin-based, with optional UI sharing through Compose Multiplatform), Flutter (Dart-based
@@ -76,7 +74,7 @@
             (C# and XAML with WinUI-compatible APIs), and NativeScript (JavaScript or TypeScript with
             native UI components).
         </p>
-    </tip>
+    </tldr>
 
     <p>Over the years, cross-platform app development has become one of the most popular ways to build mobile
         applications.
@@ -156,7 +154,9 @@
                     src="kmp-journey-start.svg" alt="Kick off your Kotlin Multiplatform journey" width="700"/></a></p>
         </chapter>
         <chapter title="Flutter" id="flutter">
-             <p>Flutter was first previewed by Google at Google I/O in May 2017, with the Stable 1.0 release following in December 2018 (<a href="https://developers.googleblog.com/2018/12/flutter-10-googles-portable-ui-toolkit.html">Flutter 1.0: Google's Portable UI Toolkit</a>).                It is a popular framework for building mobile, web, and desktop apps from a single codebase.</p>
+            <p>Google previewed Flutter at Google I/O in May 2017 and released the stable version 1.0 in December 2018
+                (<a href="https://developers.googleblog.com/2018/12/flutter-10-googles-portable-ui-toolkit.html">Flutter 1.0: Google's Portable UI Toolkit</a>).
+                Flutter lets you build mobile, web, and desktop apps from a single codebase.</p>
             <p>
                 <control>Programming language:</control>
                 Dart.
@@ -189,8 +189,10 @@
             </note>
         </chapter>
         <chapter title="React Native" id="react-native">
-            <p>An open-source UI software framework, React Native was open-sourced by Meta Platforms (then Facebook) in March 2015 for iOS
-                (<a href="https://engineering.fb.com/2015/03/26/android/react-native-bringing-modern-web-techniques-to-mobile/">React Native: Bringing modern web techniques to mobile</a>), followed by Android support in September 2015 (<a href="https://engineering.fb.com/2015/09/14/developer-tools/react-native-for-android-how-we-built-the-first-cross-platform-react-native-app/">React Native for Android</a>, accessed July 2026).
+            <p>Facebook (now Meta) open-sourced React Native for iOS in March 2015
+                (<a href="https://engineering.fb.com/2015/03/26/android/react-native-bringing-modern-web-techniques-to-mobile/">React Native: Bringing modern web techniques to mobile</a>),
+                followed by Android support in September 2015
+                (<a href="https://engineering.fb.com/2015/09/14/developer-tools/react-native-for-android-how-we-built-the-first-cross-platform-react-native-app/">React Native for Android</a>).
                 It's based on Facebook's JavaScript library React and allows
                 developers to build natively rendered cross-platform mobile apps.</p>
             <p>
@@ -274,12 +276,9 @@
                 developers and has an active community on Stack Overflow and Microsoft Q&amp;A.</p>
         </chapter>
         <chapter title="Uno Platform" id="uno-platform">
-            <p>Uno Platform is a flexible open-source technology stack for building modern cross-platform .NET apps from
-                single shared codebase. With enterprise-grade Design and contextual AI tools, Uno Platform enables
-                developer productivity towards building native mobile, desktop, embedded and WebAssembly applications
-                using C#/XAML. Uno Platform is best known for bringing the WinUI/UWP programming models to multiple
-                platforms beyond Windows, allowing .NET developers to reuse skills and code across a wide range of
-                targets.</p>
+            <p>Uno Platform is an open-source technology stack for building mobile, desktop, embedded, and WebAssembly
+                apps from a single .NET codebase using C# and XAML. It brings the WinUI and UWP programming models to
+                platforms beyond Windows, so developers can reuse their skills and code.</p>
             <p>
                 <control>Programming languages:</control>
                 C#, XAML.
@@ -296,16 +295,17 @@
                     and business logic layer across platforms, including Android, iOS, WebAssembly (WASM), macOS, Linux,
                     and Windows. It supports a single codebase and project structure, with multi-targeting used to run
                     the same application on multiple platforms using WinUI-compatible APIs.</p></li>
-                <li><p>Paired with Uno Platform Studio, .NET developers can get a serious boost in productivity with Hot
-                    Design visual designer with Hot Reload for fastest C#/XAML dev loop, dependable AI Agents/MCP tools
-                    for contextual AI intelligence and flexibility in technology stack – all towards building
-                    cross-platform apps from any OS/IDE/AI Agent.</p></li>
+                <li><p>Uno Platform Studio provides a visual designer called Hot Design, Hot Reload for C# and XAML,
+                    and MCP tools for AI coding agents.</p></li>
             </list>
             <p>Uno Platform has a strong open-source community and is widely adopted for enterprise and line-of-business
                 applications, especially by teams already invested in the .NET ecosystem.</p>
         </chapter>
         <chapter title="NativeScript" id="nativescript">
-            <p>NativeScript was announced by Telerik in June 2014 (<a href="https://www.telerik.com/blogs/announcing-nativescript---cross-platform-framework-for-building-native-mobile-applications">Announcing NativeScript</a>)                and reached its first Stable 1.0 release on May 4, 2015 (<a href="https://blog.nativescript.org/nativescript-first-public-release/">NativeScript First Public Beta Release</a>, accessed July 2026). NativeScript
+            <p>NativeScript was announced by Telerik in June 2014
+                (<a href="https://www.telerik.com/blogs/announcing-nativescript---cross-platform-framework-for-building-native-mobile-applications">Announcing NativeScript</a>)
+                and reached its first stable 1.0 release on May 4, 2015
+                (<a href="https://blog.nativescript.org/nativescript-first-public-release/">NativeScript First Public Beta Release</a>). NativeScript
                 allows you to build Android and iOS mobile apps using JavaScript or languages that transpile to
                 JavaScript, like TypeScript, and frameworks like Angular and Vue.js.</p>
             <p>
