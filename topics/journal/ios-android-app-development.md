@@ -24,17 +24,17 @@ Cross-platform development is no longer a compromise but a strategic choice. Bef
 
 It doesn’t matter how experienced a team is. When building for Android and iOS at the same time, it’s bound to experience at least a few of these issues:
 
-1. **Double workload, maintenance**. Every feature, fix, and upgrade must be built and maintained twice, in two separate codebases.
+1. **Double workload, double maintenance**. Every feature, fix, and upgrade must be built and maintained twice, in two separate codebases.
 2. **Feature parity drift**. One platform advances faster than the other, leaving users on the lagging platform with a permanently inferior experience.
 3. **Divergent user experience**. Platform teams make independent design decisions, eroding brand consistency across Android and iOS.
 4. **Higher engineering costs**. Two codebases require more engineers, more tooling, and more coordination, without proportional user value.
 5. **Slower release cycles**. Delivery cadence is gated by whichever platform takes longer, delaying every release.
-6. **Doubled QA burden**. Every test must cover two device matrices, two OS behaviors, and two UI implementations.
+6. **Double QA burden**. Every test must cover two device matrices, two OS behaviors, and two UI implementations.
 7. **Double debugging**. Bugs surface independently on each platform and must be diagnosed and fixed separately, even when the root cause is identical.
 8. **Knowledge silos**. iOS and Android engineers operate as isolated groups, slowing cross-team reviews, handoffs, and collaboration.
 9. **Reduced product velocity**. Redundant implementation tasks crowd out new features and meaningful improvements.
 10. **Conflicting platform priorities**. Technical constraints specific to one OS force product compromises that satisfy neither platform fully.
-11. **Convention divergence overhead**. Android (Material You) and iOS (HIG) design patterns require separate decision paths for navigation, gestures, and layout, slowing down alignment between design and engineering.
+11. **Divergence of design conventions**. Android (Material You) and iOS (HIG) design patterns require separate decision paths for navigation, gestures, and layout, slowing down alignment between design and engineering.
 
 Luckily, when it comes to mitigating these issues, you have several cross-platform technologies to choose from – each with its own benefits but also certain limitations.
 
@@ -51,7 +51,8 @@ Luckily, when it comes to mitigating these issues, you have several cross-platfo
 | 9 | **Reduced product velocity** | **Partially mitigated.** Early development is fast, but native limitations often slow long-term delivery. | **Fully mitigated.** Shared components enable rapid feature delivery. | **Fully mitigated.** Eliminating duplicate platform work accelerates feature delivery. |
 | 10 | **Conflicting platform priorities** | **Partially mitigated.** One backlog helps, but native gaps still create conflicts. | **Fully mitigated.** A shared component backlog reduces cross-team contention. | **Fully mitigated.** One shared implementation keeps platform development aligned while allowing targeted platform-specific adaptations. |
 | 11 | **Divergence of design conventions** | **Partially mitigated.** A uniform web-based UI reduces divergence but may not follow Android and iOS design conventions. | **Partially mitigated.** Flutter uses its own widget set, while React Native maps components to native controls. | **Partially mitigated.** Shared Compose UI reduces duplication while allowing platform-specific design conventions where appropriate. |
-## Cross-platform development to the rescue
+
+## Cross-platform development approaches
 
 Cross-platform mobile development reduces duplicated work in iOS and Android apps by sharing code across platforms. Different approaches offer different tradeoffs, flexibility, and native integration. For a deeper introduction, see our overview of [what cross-platform mobile development is](cross-platform-mobile-development.topic).
 
