@@ -1,5 +1,7 @@
 [//]: # (title: Direct integration)
 
+<web-summary>Learn how to connect a Kotlin Multiplatform framework to an iOS app with direct integration using an Xcode build script.</web-summary>
+
 <tldr>
    This is a local integration method. It can work for you if:<br/>
 
@@ -71,6 +73,9 @@ To connect the Kotlin framework generated from the multiplatform project to your
 
    * In the `cd` command, specify the path to the root of your Kotlin Multiplatform project, for example, `$SRCROOT/..`.
    * In the `./gradlew` command, specify the name of the shared module, for example, `:shared` or `:sharedUI`.
+
+     If the shared code is published as libraries from other repositories, this can be an umbrella module stored in the
+     iOS app repository. See [](multiplatform-ios-umbrella-module-placement.md).
    
    When you start an iOS run configuration, IntelliJ IDEA and Android Studio build the Kotlin framework dependency
      before starting the Xcode build and set the `OVERRIDE_KOTLIN_BUILD_IDE_SUPPORTED` environment variable to "YES".
