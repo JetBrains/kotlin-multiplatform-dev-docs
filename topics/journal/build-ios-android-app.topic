@@ -42,18 +42,11 @@
     ]]>
   </include-in-head>
 
-  <tip>
-    <p><b>TL;DR</b></p>
-
-    <p><b>Consider these factors when choosing an approach:</b></p>
-
-    <list type="bullet">
-      <li>How important platform-native UX is to your product.</li>
-      <li>How much business logic needs to behave identically across platforms.</li>
-      <li>How reversible the architecture needs to be.</li>
-      <li>How much the product is expected to evolve over time.</li>
-    </list>
-  </tip>
+  <tldr>
+    <p>When choosing an approach, consider how important a native user experience is to your product and how much
+      business logic needs to behave the same way across platforms.</p>
+    <p>Consider how much you expect the product to evolve and how easily you could change the architecture.</p>
+  </tldr>
 
   <web-summary>Explore how to build Android and iOS apps, compare architectures and frameworks, and see where Kotlin Multiplatform fits.</web-summary>
 
