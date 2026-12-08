@@ -52,7 +52,7 @@ Luckily, when it comes to mitigating these issues, you have several cross-platfo
 | 10 | **Conflicting platform priorities** | **Partially mitigated.** One backlog helps, but native gaps still create conflicts. | **Fully mitigated.** A shared component backlog reduces cross-team contention. | **Fully mitigated.** One shared implementation keeps platform development aligned while allowing targeted platform-specific adaptations. |
 | 11 | **Divergence of design conventions** | **Partially mitigated.** A uniform web-based UI reduces divergence but may not follow Android and iOS design conventions. | **Partially mitigated.** Flutter uses its own widget set, while React Native maps components to native controls. | **Partially mitigated.** Shared Compose UI reduces duplication while allowing platform-specific design conventions where appropriate. |
 
-## Cross-platform development approaches
+## Cross-platform development approaches {id="cross-platform-development-to-the-rescue"}
 
 Cross-platform mobile development reduces duplicated work in iOS and Android apps by sharing code across platforms. Different approaches offer different tradeoffs, flexibility, and native integration. For a deeper introduction, see our overview of [what cross-platform mobile development is](cross-platform-mobile-development.topic).
 
