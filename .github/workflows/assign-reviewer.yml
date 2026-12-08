@@ -17,6 +17,8 @@ on:
 
 permissions:
   contents: read
+  pull-requests: write
+  issues: write
 
 concurrency:
   group: assign-reviewer-${{ github.event.pull_request.number || github.event.issue.number || inputs.pr }}
@@ -77,15 +79,13 @@ jobs:
 
       - name: Assign
         env:
-          GH_TOKEN: ${{ secrets.ORG_MEMBERS_PR_WRITE_PAT }}
+          GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ steps.ctx.outputs.pr }}
           FORCE: ${{ steps.ctx.outputs.force }}
           EXCLUDE: ${{ steps.ctx.outputs.exclude }}
 
           EVENT_NAME: ${{ github.event_name }}
           COMMENT_BODY: ${{ github.event.comment.body }}
-
-          TEAM_SLUG: org-ked-technical-writing
 
           DRY_RUN: "1"
         run: |

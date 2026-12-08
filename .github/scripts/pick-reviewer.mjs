@@ -79,12 +79,12 @@ function patternToRegExp(pattern) {
 }
 
 async function loadOwners() {
-    const empty = { rules: [], neverAssign: [], todo: [] };
+    const empty = { team: new Map(), rules: [], neverAssign: [], todo: [] };
     let raw;
     try {
         raw = await readFile(OWNERS_FILE, 'utf8');
     } catch {
-        console.warn(`owners: no ${OWNERS_FILE}, every PR gets a random writer`);
+        say(`⚠️ \`${OWNERS_FILE}\` not found — cannot determine team members.`);
         return empty;
     }
 
@@ -92,14 +92,21 @@ async function loadOwners() {
     try {
         doc = JSON.parse(raw);
     } catch (err) {
-        // Better to assign at random than to fail the run over a stray comma.
-        say(`⚠️ \`${OWNERS_FILE}\` is not valid JSON (${err.message}) — ignoring it.`);
+        say(`⚠️ \`${OWNERS_FILE}\` is not valid JSON (${err.message}) — cannot determine team members.`);
         return empty;
     }
 
-    if (!Array.isArray(doc.rules)) {
-        say(`⚠️ \`${OWNERS_FILE}\` has no \`rules\` array — ignoring it.`);
-        return empty;
+    const team = new Map();
+    if (Array.isArray(doc.team)) {
+        for (const entry of doc.team) {
+            if (typeof entry !== 'string') continue;
+            const login = entry.trim().replace(/^@/, '');
+            if (!login) continue;
+            const key = norm(login);
+            if (!team.has(key)) team.set(key, login);
+        }
+    } else {
+        say(`⚠️ \`${OWNERS_FILE}\` has no \`team\` array.`);
     }
 
     const neverAssign = (Array.isArray(doc.neverAssign) ? doc.neverAssign : [])
@@ -108,37 +115,41 @@ async function loadOwners() {
 
     const rules = [];
     const todo = [];
-    doc.rules.forEach((rule, i) => {
-        const where = `${OWNERS_FILE} rules[${i}]`;
-        if (typeof rule?.path !== 'string' || !rule.path.trim()) {
-            say(`⚠️ ${where}: missing \`path\` — skipped.`);
-            return;
-        }
-        if (!Array.isArray(rule.owners)) {
-            say(`⚠️ ${where} (\`${rule.path}\`): \`owners\` is not a list — skipped.`);
-            return;
-        }
-        const all = rule.owners
-            .filter((l) => typeof l === 'string' && l.trim())
-            .map(norm);
-        const teams = all.filter((l) => l.includes('/'));
-        const logins = all.filter((l) => !l.includes('/'));
-        if (!logins.length && !teams.length) {
-            if (rule.todo) todo.push(rule.path);
-            console.log(`owners: ${rule.path} has no owners yet — skipped`
-                + (rule.todo ? ` (todo: ${rule.todo})` : ''));
-            return;
-        }
-        try {
-            rules.push({ pattern: rule.path, re: patternToRegExp(rule.path), logins, teams });
-        } catch (err) {
-            say(`⚠️ ${where}: \`${rule.path}\` is not a usable pattern (${err.message}) — skipped.`);
-        }
-    });
+    if (!Array.isArray(doc.rules)) {
+        say(`⚠️ \`${OWNERS_FILE}\` has no \`rules\` array — falling back to random from \`team\`.`);
+    } else {
+        doc.rules.forEach((rule, i) => {
+            const where = `${OWNERS_FILE} rules[${i}]`;
+            if (typeof rule?.path !== 'string' || !rule.path.trim()) {
+                say(`⚠️ ${where}: missing \`path\` — skipped.`);
+                return;
+            }
+            if (!Array.isArray(rule.owners)) {
+                say(`⚠️ ${where} (\`${rule.path}\`): \`owners\` is not a list — skipped.`);
+                return;
+            }
+            const all = rule.owners
+                .filter((l) => typeof l === 'string' && l.trim())
+                .map(norm);
+            const teams = all.filter((l) => l.includes('/'));
+            const logins = all.filter((l) => !l.includes('/'));
+            if (!logins.length && !teams.length) {
+                if (rule.todo) todo.push(rule.path);
+                console.log(`owners: ${rule.path} has no owners yet — skipped`
+                    + (rule.todo ? ` (todo: ${rule.todo})` : ''));
+                return;
+            }
+            try {
+                rules.push({ pattern: rule.path, re: patternToRegExp(rule.path), logins, teams });
+            } catch (err) {
+                say(`⚠️ ${where}: \`${rule.path}\` is not a usable pattern (${err.message}) — skipped.`);
+            }
+        });
+    }
 
-    console.log(`owners: ${rules.length} rule(s) from ${OWNERS_FILE}`
+    console.log(`owners: ${team.size} team member(s), ${rules.length} rule(s) from ${OWNERS_FILE}`
         + (neverAssign.length ? `, ${neverAssign.length} never-assign` : ''));
-    return { rules, neverAssign, todo };
+    return { team, rules, neverAssign, todo };
 }
 
 function ownersOf(rules, path) {
@@ -183,10 +194,13 @@ if (process.env.EVENT_NAME === 'issue_comment') {
     }
 }
 
-const org = SLUG.split('/')[0];
-const members = await paginate(`/orgs/${org}/teams/${process.env.TEAM_SLUG}/members`);
-const team = new Map(members.map((m) => [norm(m.login), m.login]));
-console.log(`team ${process.env.TEAM_SLUG}: ${members.length} members`);
+const { team, rules: ownerRules, neverAssign, todo } = await loadOwners();
+const never = new Set(neverAssign);
+
+if (team.size === 0) {
+    say(`**Skipped:** no \`team\` members configured in \`${OWNERS_FILE}\`.`);
+    await finish();
+}
 
 // ---- a re-roll will not pick whoever is on the PR now ----
 
@@ -226,10 +240,6 @@ if (!FORCE) {
 
     if (reason) { say(`**Skipped:** ${reason}`); await finish(); }
 }
-
-// ---- the owners file ----
-const { rules: ownerRules, neverAssign, todo } = await loadOwners();
-const never = new Set(neverAssign);
 
 // ---- who could review ----
 const blocked = [...never].filter((l) => team.has(l)).map((l) => team.get(l));
@@ -293,9 +303,9 @@ if (blocked.length) {
     say(`\nNever auto-assigned (\`neverAssign\`): ${blocked.map((l) => '@' + l).join(', ')}`);
 }
 
-say(`\n<sub>Read ${ownerRules.length} rule(s) and ${neverAssign.length} \`neverAssign\` entr`
-    + `${neverAssign.length === 1 ? 'y' : 'ies'} from \`${OWNERS_FILE}\`. `
-    + `Team \`${process.env.TEAM_SLUG}\`: ${team.size} member(s), ${eligible.length} eligible here.`
+say(`\n<sub>Read ${team.size} team member(s) (${eligible.length} eligible here), `
+    + `${ownerRules.length} rule(s), and ${neverAssign.length} \`neverAssign\` entr`
+    + `${neverAssign.length === 1 ? 'y' : 'ies'} from \`${OWNERS_FILE}\`.`
     + (todo.length ? ` **${todo.length} rule(s) still need a GitHub login.**` : '')
     + `</sub>`);
 

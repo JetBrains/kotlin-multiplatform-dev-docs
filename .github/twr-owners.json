@@ -1,4 +1,5 @@
 {
+  "team": ["ElviraMustafina", "zamulla", "koshachy", "daniCsorbaJB", "danil-pavlov"],
   "neverAssign": ["koshachy", "daniCsorbaJB", "danil-pavlov"],
 
   "rules": [
