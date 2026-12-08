@@ -14,8 +14,8 @@ application running on the desktop JVM target.
 > 
 {style="note"}
 
-Starting with Compose Multiplatform 1.10.0, the previews are fully multiplatform. In earlier versions, previews
-only emulate Android experience.
+Starting with Compose Multiplatform 1.10.0, the original AndroidX `@Preview` annotation is multiplatform.
+It replaces the limited implementation from earlier versions.
 
 On this page, you can find:
 
@@ -103,7 +103,7 @@ To enable preview support in an **existing project**:
      
      </tab>
      </tabs>
-
+     
    > Find out more about [supported configurations](#supported-configurations) in a dedicated section.
    >
    {style="note"}
@@ -147,10 +147,12 @@ To enable preview support in an **existing project**:
    ```
    </tab>
    </tabs>
-   
-   The preview is displayed on the right side of the editor:
 
-   ![Preview composables in IDE](compose-preview-split-existing-project.png){width=700 style="block"}
+To see the preview, switch the editor to the **Split** or **Design** mode:
+
+![Preview composables in IDE](compose-preview-split-existing-project.png){width=700 style="block"}
+
+If the preview is empty, build the project or sync it with Gradle files.
 
 ## Use previews
 
@@ -203,6 +205,11 @@ enable Compose previews:
 * Compose Multiplatform 1.10 or later, with the [new or the deprecated `@Preview` annotation](#available-annotations)
   and Android configured with AGP 8.x.
 * Compose Multiplatform 1.9, with the old `@Preview` annotation and Android configured with AGP 8.x.
+
+> * To use AGP 9.0 or later, you need IntelliJ IDEA 2026.1.2 or later, or Android Studio Otter 3 Feature Drop 2025.2.3 or later.
+> * AGP 8.x isn't compatible with Gradle 9.6 or later. If you can't upgrade to AGP 9.0, use Gradle 9.5 or earlier.
+>
+{style="note"}
 
 ### Available annotations
 
