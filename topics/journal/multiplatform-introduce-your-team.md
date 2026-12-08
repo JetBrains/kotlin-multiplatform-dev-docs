@@ -20,6 +20,7 @@ Understanding the people who work on your project is the first step to successfu
 Given all that, be ready to face lots of biases and answer a lot of questions when advocating for the move to Kotlin Multiplatform. As you do, never lose sight of what your team needs. Some of the advice below might be useful for preparing your pitch.
 
 **Takeaway:** Successful Kotlin Multiplatform adoption begins with understanding the concerns of Android developers, iOS developers, technical leaders, and product stakeholders before changing established workflows.
+
 ## Explain how Kotlin Multiplatform works
 
 At this stage, you need to show that using Kotlin Multiplatform could bring value to your project and eliminate any biased opinions and doubts about cross-platform mobile applications that your team might have.
@@ -32,10 +33,10 @@ KMP has been widely used in production since its Alpha release. As a result, Jet
 
 Kotlin Multiplatform can also improve collaboration between platform teams. According to the [KMP Survey Q2 2024](https://kotlinlang.org/docs/multiplatform/kmp-overview.html), 55% of users reported improved collaboration after adopting Kotlin Multiplatform, while 65% reported improvements in performance and quality.
 
-
 Being able to explain _how_ a technology works is crucial, as nobody likes it when an argument seems to rely on magic. People might think the worst if anything is unclear to them, so be careful not to make the mistake of thinking something is too obvious to warrant an explanation. Instead, try to explain all the basic concepts before moving on to the next stage. This document on [multiplatform programming](get-started.topic) could help you systemize your knowledge to prepare for this experience.
 
-> **Takeaway:** Kotlin Multiplatform lets teams adopt code sharing gradually while retaining direct platform API access, native performance, and their existing Android and iOS codebases.
+**Takeaway:** Kotlin Multiplatform lets teams adopt code sharing gradually while retaining direct platform API access, native performance, and their existing Android and iOS codebases.
+
 ## Use case studies to demonstrate the value of multiplatform development
 
 Understanding how the multiplatform technology works is necessary, but not enough. Your team needs to see the gains of using it, and the way you present these gains should be related to your product.
@@ -43,6 +44,7 @@ Understanding how the multiplatform technology works is necessary, but not enoug
 At this stage, you need to explain the main gains of using Kotlin Multiplatform in your product. One way is to share stories of other companies who already benefit from cross-platform mobile development. The successful experience of these teams, especially ones with similar product objectives, could become a key factor in the final decision.
 
 Citing case studies of different companies who already use Kotlin Multiplatform in production could significantly help you make a compelling argument:
+
 * **Booking.com**. By adopting Kotlin Multiplatform for its experimentation library, Booking.com keeps experiment behavior consistent across Android and iOS while reducing duplicated implementation work.  
   [Read more about the case study](https://kotlinlang.org/case-studies/#booking)
 
@@ -63,8 +65,11 @@ Citing case studies of different companies who already use Kotlin Multiplatform 
 
 * **9GAG**. After trying both Flutter and React Native, 9GAG gradually adopted Kotlin Multiplatform, which now helps the team ship features faster while providing a consistent experience to users.  
   [Read more about the case study](https://raymondctc.medium.com/adopting-kotlin-multiplatform-mobile-kmm-on-9gag-app-dfe526d9ce04)
+
 [![Learn from Kotlin Multiplatform success stories](kmp-success-stories.svg){width="700"}](https://www.jetbrains.com/help/kotlin-multiplatform-dev/case-studies.html)
-> **Takeaway:** Production examples from Booking.com, Duolingo, Sony, and 9GAG help teams evaluate Kotlin Multiplatform using real-world evidence rather than theoretical benefits alone.
+
+**Takeaway:** Production examples from Booking.com, Duolingo, Sony, and 9GAG help teams evaluate Kotlin Multiplatform using real-world evidence rather than theoretical benefits alone.
+
 ## Offer proof by creating a sample project
 
 The theory is good, but putting it into practice is ultimately most important. As one option to make your case more convincing and show the potential of multiplatform mobile app development, you can devote some of your time to [creating something with Kotlin Multiplatform](https://kotlinlang.org/docs/mpp-get-started.html) and then bringing in the results for your team to discuss. Your prototype could be some sort of test project, which you would write from scratch and which would demonstrate features that are needed in your application. 
@@ -91,22 +96,24 @@ A: There's actually no need. There are various ways to organize the work process
 When only the Android part of the team works with shared code, the iOS developers don't even need to learn Kotlin. But when you are ready for your team to move to the next stage, where everyone contributes to the shared code, making the transition won't take much time. The similarities between the syntax and functionality of Swift and Kotlin greatly reduce the work required to learn how to read and write shared Kotlin code. [Try it yourself with Kotlin Koans](https://play.kotlinlang.org/koans/overview), a series of exercises to familiarize yourself with Kotlin syntax and some idioms.
 
 JetBrains is developing [Kotlin Toolchain](https://kotlinlang.org/docs/multiplatform/kotlin-toolchain.html), the official evolution of Amper and a unified entry point for Kotlin projects. It provides a single `kotlin` command for creating, building, running, testing, and publishing projects. Kotlin Toolchain is currently in Alpha and under active development, so Gradle remains the established option for configuring production Kotlin Multiplatform projects.
+
 ### Q: Is Kotlin Multiplatform production-ready?
 
 A: Yes. Kotlin Multiplatform has been [Stable](https://blog.jetbrains.com/kotlin/2023/11/kotlin-multiplatform-stable/) since November 2023 and is used in production by organizations ranging from startups to global enterprises. Companies including Google, Duolingo, McDonald's, Booking.com, Philips, Sony, Cash App, and Bolt are featured in [Kotlin Multiplatform case studies](https://kotlinlang.org/case-studies/).
 
 Teams can [adopt Kotlin Multiplatform gradually](https://blog.jetbrains.com/kotlin/2026/04/helping-decision-makers-say-yes-to-kmp/) by sharing selected business logic or use it more extensively, including shared UI with Compose Multiplatform. Explore more [real-world Kotlin and Compose Multiplatform use cases](https://kotlinlang.org/docs/multiplatform/use-cases-examples.html).
+
 ### Q: Do iOS developers need to learn Kotlin to contribute to a Kotlin Multiplatform project?
 
 A: Not necessarily. Your team can set up the project so that Android or Kotlin developers maintain the shared code, while iOS developers consume the resulting shared module as a standard iOS framework. If the team later decides that iOS developers should contribute directly to shared code, they can learn Kotlin gradually. Kotlin and Swift share many language concepts and syntax patterns, which can make that transition easier.
 
 ### Q: Can iOS developers continue using SwiftUI or UIKit with Kotlin Multiplatform?
 
-A: Yes. [Kotlin Multiplatform does not require teams to replace native iOS UI frameworks](https://kotlinlang.org/docs/multiplatform/kmp-for-ios.html#myth-adopting-kotlin-multiplatform-means-no-more-swift). You can share business and data logic with Kotlin while continuing to build the iOS interface entirely with SwiftUI or UIKit. Teams that want to share UI also have the option of using Compose Multiplatform.
+A: Yes. [Kotlin Multiplatform does not require teams to replace native iOS UI frameworks](kmp-for-ios.topic#do-you-have-to-use-a-shared-ui). You can share business and data logic with Kotlin while continuing to build the iOS interface entirely with SwiftUI or UIKit. Teams that want to share UI also have the option of using Compose Multiplatform.
 
 ### Q: How do iOS developers debug problems in shared Kotlin code?
 
-A: [Kotlin Multiplatform tooling supports debugging shared Kotlin code used by iOS applications](https://kotlinlang.org/docs/multiplatform/kmp-for-ios.html). Teams should also decide how responsibility for shared modules is distributed. Some teams have all mobile developers contribute to shared code, while others initially assign ownership to developers with Kotlin experience and gradually expand the group of contributors.
+A: [Kotlin Multiplatform tooling supports debugging shared Kotlin code used by iOS applications](recommended-ides.md#intellij-idea-and-android-studio). Teams should also decide how responsibility for shared modules is distributed. Some teams have all mobile developers contribute to shared code, while others initially assign ownership to developers with Kotlin experience and gradually expand the group of contributors.
 
 ### Q: Does adopting Kotlin Multiplatform mean combining the Android and iOS teams?
 
@@ -118,12 +125,14 @@ A: The Kotlin Multiplatform ecosystem is thriving and is being cultivated by man
 
 ![The number of Kotlin Multiplatform libraries over years](kmp-libraries-over-years.png){width=700}
 
-You can also browse [Kotlin Multiplatform libraries](https://klibs.io/) to find the one that support the platforms and use case you need.
+You can also browse [Kotlin Multiplatform libraries](https://klibs.io/) to find one that supports your target platforms and fits your use case.
 
 It's also a great time to be an iOS developer in the Kotlin Multiplatform open-source community because iOS experience is in demand and there are plenty of opportunities to gain recognition for iOS-specific contributions.
 
 The more your team digs into multiplatform mobile development, the more interesting and complex their questions will be. Don't worry if you don't have the answers – Kotlin Multiplatform has a large and supportive community in the Kotlin Slack with a dedicated [#multiplatform](https://slack-chats.kotlinlang.org/c/multiplatform) channel where a lot of developers who already use it can help you. We would be very thankful if you could [share with us](mailto:kotlin.multiplatform.feedback@kotlinlang.org) the most popular questions asked by your team. This information will help us understand what topics need to be covered in the documentation. 
-> **Takeaway:** Addressing concerns about iOS development, Gradle, tooling, libraries, and production readiness early can remove common barriers to Kotlin Multiplatform adoption.
+
+**Takeaway:** Addressing concerns about iOS development, Gradle, tooling, libraries, and production readiness early can remove common barriers to Kotlin Multiplatform adoption.
+
 ## Support your team during the adaptation period
 
 After you decide to use Kotlin Multiplatform, there will be an adaptation period as your team experiments with the technology. And your mission will not be over yet! By providing continuous support for your teammates, you will reduce the time it takes for your team to dive into the technology and achieve their first results.
@@ -143,15 +152,18 @@ The reality is that you probably will not change people's hearts and minds in a 
 The JetBrains team looks forward to hearing [your story about your experience with Kotlin Multiplatform](mailto:kotlin.multiplatform.feedback@kotlinlang.org).
 
 _We'd like to thank the [Touchlab team](https://touchlab.co) for helping with the creation of this article._
+
 ## Next steps
 
 Once your team is ready to evaluate Kotlin Multiplatform, choose the path that best matches your project.
+
 ### Try Kotlin Toolchain
 
-Follow the [Kotlin Toolchain getting started guide](https://kotlinlang.org/docs/multiplatform/kotlin-toolchain.html) to configure, build, and run your first Kotlin Multiplatform project using Kotlin Toolchain.
+Follow the [Kotlin Toolchain getting started guide](kotlin-toolchain.md) to configure, build, and run your first Kotlin Multiplatform project.
+
 ### Try Kotlin Multiplatform
 
-Follow the [Kotlin Multiplatform quickstart](https://kotlinlang.org/docs/multiplatform/get-started.html) to create and run your first multiplatform application.
+Follow the [Kotlin Multiplatform quickstart](quickstart.md) to create and run your first multiplatform application.
 
 ### Add Kotlin Multiplatform to an existing project
 
@@ -186,4 +198,4 @@ If your team is still considering adoption, explore the following resources:
 
 ### Q: Where should I start after my team decides to try Kotlin Multiplatform?
 
-**A:** Start with the [Kotlin Multiplatform quickstart](https://kotlinlang.org/docs/multiplatform/quickstart.html) or build a small proof-of-concept application. For an existing Android project, follow the [migration tutorial](https://kotlinlang.org/docs/multiplatform/multiplatform-integrate-in-existing-app.html) and gradually move suitable logic into shared modules.
+**A:** Start with the [Kotlin Multiplatform quickstart](quickstart.md) or build a small proof-of-concept application. For an existing Android project, follow the [migration tutorial](https://kotlinlang.org/docs/multiplatform/multiplatform-integrate-in-existing-app.html) and gradually move suitable logic into shared modules.
