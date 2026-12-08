@@ -39,8 +39,6 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event.repository.default_branch }}
 
       - uses: actions/setup-node@v4
         with:
@@ -88,13 +86,4 @@ jobs:
           COMMENT_BODY: ${{ github.event.comment.body }}
 
           DRY_RUN: "1"
-        run: |
-          # Because the checkout above is pinned to the default branch, a run triggered
-          # before this has been merged there has no script to run. Say so and stop,
-          # rather than failing a PR with a red check.
-          if [ ! -f .github/scripts/pick-reviewer.mjs ]; then
-            echo "pick-reviewer.mjs is not on the default branch yet — nothing to do." \
-              | tee -a "$GITHUB_STEP_SUMMARY"
-            exit 0
-          fi
-          node .github/scripts/pick-reviewer.mjs
+        run: node .github/scripts/pick-reviewer.mjs
