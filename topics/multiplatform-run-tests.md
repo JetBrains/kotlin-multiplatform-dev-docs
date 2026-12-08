@@ -407,7 +407,7 @@ When you work with tests in multiplatform projects, follow these recommendations
 ## What's next?
 
 * Test your shared UI with the [Compose Multiplatform UI testing API](compose-test.md).
-  UI tests in `commonTest` also run as Android local tests, which require [Robolectric](compose-test.md#run-common-tests-as-android-local-tests).
+  UI tests in `commonTest` also run as Android local tests, which require [Robolectric](compose-test.md#run-common-ui-tests-as-android-local-tests).
   To test UI on desktop with JUnit rules, see [](compose-desktop-ui-testing.md).
 * Learn how to [test localization](compose-localization-tests.md) of your project.
 * Explore the layout of multiplatform projects in [Understand Multiplatform project structure](multiplatform-discover-project.md#integration-with-tests).
