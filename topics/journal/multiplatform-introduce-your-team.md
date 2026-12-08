@@ -109,11 +109,11 @@ A: Not necessarily. Your team can set up the project so that Android or Kotlin d
 
 ### Q: Can iOS developers continue using SwiftUI or UIKit with Kotlin Multiplatform?
 
-A: Yes. [Kotlin Multiplatform does not require teams to replace native iOS UI frameworks](kmp-for-ios.topic#do-you-have-to-use-a-shared-ui). You can share business and data logic with Kotlin while continuing to build the iOS interface entirely with SwiftUI or UIKit. Teams that want to share UI also have the option of using Compose Multiplatform.
+A: Yes. [Kotlin Multiplatform does not require teams to replace native iOS UI frameworks](kmp-for-ios.topic#myth-adopting-kotlin-multiplatform-means-no-more-swift). You can share business and data logic with Kotlin while continuing to build the iOS interface entirely with SwiftUI or UIKit. Teams that want to share UI also have the option of using Compose Multiplatform.
 
 ### Q: How do iOS developers debug problems in shared Kotlin code?
 
-A: [Kotlin Multiplatform tooling supports debugging shared Kotlin code used by iOS applications](recommended-ides.md#intellij-idea-and-android-studio). Teams should also decide how responsibility for shared modules is distributed. Some teams have all mobile developers contribute to shared code, while others initially assign ownership to developers with Kotlin experience and gradually expand the group of contributors.
+A: [Kotlin Multiplatform tooling supports debugging shared Kotlin code used by iOS applications](kmp-for-ios.topic). Teams should also decide how responsibility for shared modules is distributed. Some teams have all mobile developers contribute to shared code, while others initially assign ownership to developers with Kotlin experience and gradually expand the group of contributors.
 
 ### Q: Does adopting Kotlin Multiplatform mean combining the Android and iOS teams?
 
