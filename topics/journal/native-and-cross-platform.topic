@@ -56,26 +56,15 @@
         logic with native performance.
     </web-summary>
 
-    <tip>
-        <p><b>TL;DR</b></p>
-
-        <list type="bullet">
-            <li>
-                <b>Choose native</b> if you're targeting a single platform, your app is hardware-intensive
-                (AR, gaming, or real-time processing), or it depends heavily on platform-specific features and
-                frequent OS updates.
-            </li>
-            <li>
-                <b>Choose cross-platform</b> if you're targeting both platforms, time to market matters, or your app
-                relies on business logic that doesn't need to differ between platforms.
-            </li>
-            <li>
-                <b>Choose hybrid</b> for simple content or informational apps, prototypes, or internal tools that
-                require minimal native interaction.
-            </li>
-        </list>
-
-    </tip>
+    <tldr>
+        <p><b>Choose native</b> if you're targeting a single platform, your app is hardware-intensive
+            (AR, gaming, or real-time processing), or it depends heavily on platform-specific features and
+            frequent OS updates.</p>
+        <p><b>Choose cross-platform</b> if you're targeting both platforms, time to market matters, or your app
+            relies on business logic that doesn't need to differ between platforms.</p>
+        <p><b>Choose hybrid</b> for simple content or informational apps, prototypes, or internal tools that
+            require minimal native interaction.</p>
+    </tldr>
 
     <p>Mobile app development in 2025–2026 is defined by rising user expectations, multiplatform demand, and the need
         for high-performance experiences. Users expect apps to be fast, responsive, and seamlessly integrated with their
