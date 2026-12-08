@@ -48,38 +48,12 @@
 
     <web-summary>Explore cross-platform mobile development, including its definition, a framework comparison (Kotlin Multiplatform, Flutter, React Native), and case studies.</web-summary>
 
-    <tip>
-        <p><b>TL;DR</b></p>
-
-        <p>
-            Cross-platform mobile development is an approach to building an app with a single codebase for both iOS
-            and Android, instead of developing and maintaining separate native apps for each platform.
-        </p>
-
-        <p><b>Why teams choose cross-platform development:</b></p>
-
-        <list type="bullet">
-            <li>
-                Teams develop faster because large portions of the app's logic only need to be written once.            </li>
-
-            <li>
-                Teams can ship new features to both platforms at the same time instead of staggering releases.
-            </li>
-        </list>
-
-        <p><b>Challenges:</b></p>
-
-        <list type="bullet">
-            <li>
-                Performance can vary depending on the framework and the extent to which UI is shared.
-            </li>
-            <li>
-                Access to native platform features may require additional effort, although modern tools enable
-                direct access to platform-specific APIs.
-            </li>
-        </list>
-
-    </tip>
+    <tldr>
+        <p>With cross-platform mobile development, you build apps for iOS and Android from one codebase.</p>
+        <p>Teams can develop faster by writing shared logic once and release features on both platforms at the same time.</p>
+        <p>Performance depends on the framework and how much UI you share. Modern tools can provide direct access to
+            native platform features, but using those features may still require extra work.</p>
+    </tldr>
 
     <p>Nowadays, many companies are facing the challenge of building mobile apps for multiple platforms, specifically for both Android and iOS. This is why cross-platform mobile development solutions have emerged as one of the most popular software development trends.</p>
 
