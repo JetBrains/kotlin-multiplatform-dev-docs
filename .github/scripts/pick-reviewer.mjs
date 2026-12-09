@@ -1,4 +1,4 @@
-// Picks a technical-writer reviewer for a PR.
+// Picks a technical-writer reviewer for a PR
 
 import { readFile, appendFile } from 'node:fs/promises';
 
@@ -79,7 +79,7 @@ function patternToRegExp(pattern) {
 }
 
 async function loadOwners() {
-    const empty = { team: new Map(), rules: [], neverAssign: [], todo: [], ranking: resolveRanking(undefined) };
+    const empty = { team: new Map(), rules: [], deprioritize: [], todo: [], ranking: resolveRanking(undefined) };
     let raw;
     try {
         raw = await readFile(OWNERS_FILE, 'utf8');
@@ -109,7 +109,8 @@ async function loadOwners() {
         say(`⚠️ \`${OWNERS_FILE}\` has no \`team\` array.`);
     }
 
-    const neverAssign = (Array.isArray(doc.neverAssign) ? doc.neverAssign : [])
+    const deprioritize = (Array.isArray(doc.deprioritize) ? doc.deprioritize
+        : Array.isArray(doc.neverAssign) ? doc.neverAssign : [])
         .filter((l) => typeof l === 'string' && l.trim())
         .map(norm);
 
@@ -148,8 +149,8 @@ async function loadOwners() {
     }
 
     console.log(`owners: ${team.size} team member(s), ${rules.length} rule(s) from ${OWNERS_FILE}`
-        + (neverAssign.length ? `, ${neverAssign.length} never-assign` : ''));
-    return { team, rules, neverAssign, todo, ranking: resolveRanking(doc.ranking) };
+        + (deprioritize.length ? `, ${deprioritize.length} deprioritized` : ''));
+    return { team, rules, deprioritize, todo, ranking: resolveRanking(doc.ranking) };
 }
 
 function ownersOf(rules, path) {
@@ -160,24 +161,13 @@ function ownersOf(rules, path) {
 }
 
 // ----------------------------------------------------------------- ranking
-//
-// Three signals, in the order the team ranked them:
-//
-//   1. Random   — the frame. Nobody is ever a foregone conclusion, so the draw is always
-//                 a draw. The other two only bend the odds.
-//   2. Workload — a strong damper: how many open PRs are already waiting on this person,
-//                 plus how many PRs they have reviewed in the last few weeks.
-//   3. History  — a gentle boost for someone who has reviewed these files before.
-//
-// The defaults are picked so that 2 outranks 3: workload can cut someone's chance to a
-// quarter, while history can only add half again.
-//
-// Nothing here is worth failing a run over. If the API refuses, the signal is dropped,
-// everyone falls back to a neutral weight, and the summary says so.
 
 const RANKING_DEFAULTS = {
-    workload: { halfLife: 3, recentWeeks: 4 },
-    history: { boost: 0.5, scanPullRequests: 30 },
+    workload: { recentWeeks: 4 },
+    history: { discount: 0.5, scanPullRequests: 30 },
+    // Deliberately far above a realistic load, so these people come last — but they do
+    // come, rather than being struck off.
+    deprioritize: { penalty: 5 },
 };
 
 const num = (v, fallback, min, max) => {
@@ -186,23 +176,26 @@ const num = (v, fallback, min, max) => {
 };
 
 function resolveRanking(raw) {
-    if (raw === false) return { workload: null, history: null };
+    if (raw === false) return { workload: null, history: null, deprioritize: null };
     const r = (raw && typeof raw === 'object') ? raw : {};
     const w = r.workload === false ? null : { ...RANKING_DEFAULTS.workload, ...(r.workload ?? {}) };
     const h = r.history === false ? null : { ...RANKING_DEFAULTS.history, ...(r.history ?? {}) };
+    const d = r.deprioritize === false ? null
+        : { ...RANKING_DEFAULTS.deprioritize, ...(r.deprioritize ?? {}) };
     return {
+        deprioritize: d && {
+            penalty: num(d.penalty, RANKING_DEFAULTS.deprioritize.penalty, 0, 10000),
+        },
         workload: w && {
-            halfLife: num(w.halfLife, RANKING_DEFAULTS.workload.halfLife, 0.1, 1000),
             recentWeeks: num(w.recentWeeks, RANKING_DEFAULTS.workload.recentWeeks, 1, 52),
         },
         history: h && {
-            boost: num(h.boost, RANKING_DEFAULTS.history.boost, 0, 10),
+            discount: num(h.discount, RANKING_DEFAULTS.history.discount, 0, 100),
             scanPullRequests: num(h.scanPullRequests, RANKING_DEFAULTS.history.scanPullRequests, 1, 100),
         },
     };
 }
 
-// One request for the whole repo, rather than two searches per candidate.
 async function openQueue(keys) {
     const counts = new Map([...keys].map((k) => [k, 0]));
     for (const p of await paginate(`/repos/${SLUG}/pulls?state=open`)) {
@@ -216,9 +209,6 @@ async function openQueue(keys) {
     return counts;
 }
 
-// Search counts each PR once however many review rounds it went through, which is exactly
-// what we want. `updated:` is an approximation of when the review happened — close enough
-// for ordering people, and far cheaper than reading every review's timestamp.
 async function recentReviews(people, weeks) {
     const since = new Date(Date.now() - weeks * 7 * 86400000).toISOString().slice(0, 10);
     const counts = new Map();
@@ -249,12 +239,9 @@ async function reviewedBefore(paths, scan) {
     return hits;
 }
 
-function weightedPick(rows) {
-    const total = rows.reduce((n, r) => n + r.weight, 0);
-    if (!(total > 0)) return rows[Math.floor(Math.random() * rows.length)];
-    let t = Math.random() * total;
-    for (const row of rows) { t -= row.weight; if (t <= 0) return row; }
-    return rows.at(-1);
+function lowestLoad(rows) {
+    const best = Math.min(...rows.map((r) => r.score));
+    return rows.filter((r) => r.score <= best + 1e-9);
 }
 
 // -------------------------------------------------------------------- main
@@ -280,7 +267,6 @@ if (process.env.EVENT_NAME === 'issue_comment') {
 
 const pr = await api(`/repos/${SLUG}/pulls/${PR}`);
 
-// Never touch a PR that is closed or merged, however the run was triggered.
 if (pr.state !== 'open') {
     say(`**Skipped:** PR is ${pr.merged_at ? 'merged' : pr.state}.`);
     await finish();
@@ -291,15 +277,14 @@ const paths = files.map((f) => f.filename);
 const author = pr.user.login;
 const authorKey = norm(author);
 
-const { team, rules: ownerRules, neverAssign, todo, ranking } = await loadOwners();
-const never = new Set(neverAssign);
+const { team, rules: ownerRules, deprioritize, todo, ranking } = await loadOwners();
+const lowPriority = new Set(deprioritize);
 
 if (team.size === 0) {
     say(`**Skipped:** no \`team\` members configured in \`${OWNERS_FILE}\`.`);
     await finish();
 }
 
-// ---- a re-roll will not pick whoever is on the PR now ----
 
 const dropReviewers = FORCE
     ? pr.requested_reviewers.map((r) => r.login)
@@ -348,9 +333,9 @@ if (!FORCE) {
 }
 
 // ---- who could review ----
-const blocked = [...never].filter((l) => team.has(l)).map((l) => team.get(l));
+const demoted = [...lowPriority].filter((l) => team.has(l)).map((l) => team.get(l));
 const eligible = [...team.keys()].filter((key) =>
-    key !== authorKey && !EXCLUDED.has(key) && !never.has(key));
+    key !== authorKey && !EXCLUDED.has(key));
 
 // ---- who owns the changed files ----
 const ownerHits = new Map();        // lowercased login -> the paths in this PR they own
@@ -365,7 +350,6 @@ for (const path of paths) {
     }
 }
 
-// An owner who has left the team, or who is the author, cannot be assigned.
 const eligibleOwners = [...ownerHits.keys()].filter((key) => eligible.includes(key));
 const unknownOwners = [...ownerHits.keys()].filter((key) => !team.has(key));
 
@@ -384,16 +368,12 @@ if (pool.length === 0) {
     await finish();
 }
 
-// ---- the draw ----
-//
-// Every candidate starts level. Workload divides the chance down, history multiplies it
-// up, and then a weighted coin is tossed. With one candidate there is nothing to weigh,
-// so the API calls are skipped entirely.
-
-let rows = pool.map((key) => ({ key, open: 0, reviews: 0, hits: 0, weight: 1 }));
+const rows = pool.map((key) => ({
+    key, open: 0, reviews: 0, hits: 0, low: lowPriority.has(key), score: 0,
+}));
 const notes = [];
 
-if (rows.length > 1 && (ranking.workload || ranking.history)) {
+if (rows.length > 1 && (ranking.workload || ranking.history || ranking.deprioritize)) {
     const keys = new Set(pool);
     const people = pool.map((key) => [key, team.get(key)]);
 
@@ -422,17 +402,15 @@ if (rows.length > 1 && (ranking.workload || ranking.history)) {
     }
 
     for (const row of rows) {
-        const load = row.open + row.reviews;
-        const workloadFactor = ranking.workload
-            ? 1 / (1 + load / ranking.workload.halfLife)
-            : 1;
-        const historyFactor = ranking.history && row.hits ? 1 + ranking.history.boost : 1;
-        row.weight = workloadFactor * historyFactor;
+        row.score = row.open + row.reviews
+            - (ranking.history && row.hits ? ranking.history.discount : 0)
+            + (ranking.deprioritize && row.low ? ranking.deprioritize.penalty : 0);
     }
 }
 
-rows.sort((a, b) => b.weight - a.weight);
-const pickKey = weightedPick(rows).key;
+rows.sort((a, b) => a.score - b.score);
+const tied = lowestLoad(rows);
+const pickKey = tied[Math.floor(Math.random() * tied.length)].key;
 const pick = team.get(pickKey);
 
 // ---- report ----
@@ -440,7 +418,12 @@ if (FORCE && currentTwr.length) {
     say(`Re-roll: dropping ${currentTwr.map((l) => '@' + l).join(', ')}.`);
 }
 say(`### Reviewer: @${pick}`);
-say(`Chosen as: **${basis}**${pool.length > 1 ? ` — at random from ${pool.length}` : ''}`);
+say(`Chosen as: **${basis}**`
+    + (pool.length > 1
+        ? tied.length > 1
+            ? ` — least loaded, tied with ${tied.length - 1} other(s), decided by coin toss`
+            : ` — least loaded of ${pool.length}`
+        : ''));
 
 if (ownerHits.has(pickKey)) {
     const owned = ownerHits.get(pickKey);
@@ -456,29 +439,38 @@ if (ownerHits.has(pickKey)) {
 if (unknownOwners.length) {
     say(`\n⚠️ Listed in ${OWNERS_FILE} but not on the team: ${unknownOwners.map((l) => '@' + l).join(', ')}`);
 }
-if (blocked.length) {
-    say(`\nNever auto-assigned (\`neverAssign\`): ${blocked.map((l) => '@' + l).join(', ')}`);
+if (demoted.length) {
+    say(`\nLast in line (\`deprioritize\`, +${ranking.deprioritize?.penalty ?? 0} load):`
+        + ` ${demoted.map((l) => '@' + l).join(', ')}`);
 }
 
 if (rows.length > 1) {
-    const total = rows.reduce((n, r) => n + r.weight, 0);
     const weeks = ranking.workload?.recentWeeks ?? 0;
-    say(`\n| Writer | Open queue | Reviewed${weeks ? ` (${weeks}w)` : ''} | Knows these files | Chance |`);
+    say(`\n| Writer | Open queue | Reviewed${weeks ? ` (${weeks}w)` : ''} | Knows these files | Load |`);
     say(`| --- | ---: | ---: | :---: | ---: |`);
     for (const row of rows) {
-        const chance = total > 0 ? Math.round((row.weight / total) * 100) : 0;
-        say(`| ${row.key === pickKey ? '**@' + team.get(row.key) + '**' : '@' + team.get(row.key)}`
-            + ` | ${row.open} | ${row.reviews} | ${row.hits ? `yes (${row.hits})` : '—'}`
-            + ` | ${chance}% |`);
+        const name = (row.key === pickKey
+                ? `**@${team.get(row.key)}**` : `@${team.get(row.key)}`)
+            + (row.low ? ' *(last in line)*' : '');
+        say(`| ${name} | ${row.open} | ${row.reviews}`
+            + ` | ${row.hits ? `yes (${row.hits})` : '—'}`
+            + ` | ${Number(row.score.toFixed(2))} |`);
     }
+    say(`\n<sub>Lowest load is assigned. Knowing the files counts as`
+        + ` ${ranking.history?.discount ?? 0} less load, so it only separates people who are`
+        + ` otherwise level.`
+        + (demoted.length
+            ? ` Anyone marked "last in line" carries +${ranking.deprioritize?.penalty ?? 0}.`
+            : '')
+        + `</sub>`);
 }
 if (notes.length) {
-    say(`\n⚠️ Ranking fell back to an even draw for: ${notes.join('; ')}.`);
+    say(`\n⚠️ Treated as equal load, because: ${notes.join('; ')}.`);
 }
 
 say(`\n<sub>Read ${team.size} team member(s) (${eligible.length} eligible here), `
-    + `${ownerRules.length} rule(s), and ${neverAssign.length} \`neverAssign\` entr`
-    + `${neverAssign.length === 1 ? 'y' : 'ies'} from \`${OWNERS_FILE}\`.`
+    + `${ownerRules.length} rule(s), and ${deprioritize.length} \`deprioritize\` entr`
+    + `${deprioritize.length === 1 ? 'y' : 'ies'} from \`${OWNERS_FILE}\`.`
     + (todo.length ? ` **${todo.length} rule(s) still need a GitHub login.**` : '')
     + `</sub>`);
 
@@ -487,7 +479,6 @@ if (DRY_RUN) {
     await finish();
 }
 
-// ---- act: remove the old pick only now that there is a new one ----
 if (dropReviewers.length) {
     await api(`/repos/${SLUG}/pulls/${PR}/requested_reviewers`,
         { method: 'DELETE', body: { reviewers: dropReviewers } });

@@ -1,6 +1,12 @@
 {
-  "team": ["ElviraMustafina", "zamulla", "koshachy", "daniCsorbaJB", "danil-pavlov", "aepanchi", "cmlimm", "sarahhaggarty"],
-  "neverAssign": ["koshachy", "daniCsorbaJB", "danil-pavlov"],
+  "team": ["ElviraMustafina", "zamulla", "koshachy", "daniCsorbaJB", "danil-pavlov"],
+  "deprioritize": ["koshachy", "daniCsorbaJB", "danil-pavlov"],
+
+  "ranking": {
+    "workload": { "recentWeeks": 4 },
+    "history": { "discount": 0.5, "scanPullRequests": 30 },
+    "deprioritize": { "penalty": 5 }
+  },
 
   "rules": [
     { "path": "/topics/",                                            "owners": ["ElviraMustafina", "zamulla"] },
