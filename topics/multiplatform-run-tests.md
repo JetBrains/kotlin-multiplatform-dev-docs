@@ -41,7 +41,7 @@ Then, you'll add platform-specific code and tests for Android and iOS.
     * **Project ID**: kmp.project.testing
 
 5. Select the **Android** target.
-   If you're using a macOS device, select **iOS** as well and select the **Share UI** option.
+   If you're developing on macOS, select **iOS** as well and select the **Share UI** option.
 6. Deselect **Include tests** and click **Create**.
 
    ![Create simple multiplatform project](create-test-multiplatform-project.png){width=800}

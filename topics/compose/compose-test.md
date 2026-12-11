@@ -24,8 +24,8 @@ However, a JUnit-based API is available for [desktop targets](compose-desktop-ui
 
 ## Write and run tests with Compose Multiplatform
 
-First, add the source set for tests and the necessary dependencies to the module. 
-Then, write and run the example test and try to customize it.
+First, add the source set for tests and the necessary dependencies to the module.
+Then, write and run the example test and finally, try to customize it.
 
 ### Create the test source set
 
@@ -42,26 +42,34 @@ with the name of the module you are testing.
 
 ### Add the testing library to dependencies
 
-To set up the UI testing library, add it to the dependencies of the `commonTest` source set
-in the `shared/build.gradle.kts` file:
+To set up the UI testing library:
 
-```kotlin
-kotlin {
-    //...
-    sourceSets {
-        // Adds the common test dependency
-        commonTest.dependencies {
-            //...
-            implementation("org.jetbrains.compose.ui:ui-test:%org.jetbrains.compose%")
-        }
+1. In the `gradle/libs.versions.toml` file, add the library to the `[libraries]` section:
 
-        // Adds the desktop test dependency
-        jvmTest.dependencies { 
-            implementation(compose.desktop.currentOs)
-        }
-    }
-}
-```
+   ```toml
+   [libraries]
+   compose-uiTest = { module = "org.jetbrains.compose.ui:ui-test", version.ref = "composeMultiplatform" }
+   ```
+
+2. In the `shared/build.gradle.kts` file, add the library to the dependencies of the `commonTest` source set:
+
+   ```kotlin
+   kotlin {
+       //...
+       sourceSets {
+           // Adds the common test dependency
+           commonTest.dependencies {
+               //...
+               implementation(libs.compose.uiTest)
+           }
+
+           // Adds the desktop test dependency
+           jvmTest.dependencies { 
+               implementation(compose.desktop.currentOs)
+           }
+       }
+   }
+   ```
 
 To run instrumented tests on an Android emulator or device, update the `shared/build.gradle.kts` file as follows:
 
@@ -84,7 +92,21 @@ To run instrumented tests on an Android emulator or device, update the `shared/b
 
    The Kotlin Multiplatform wizard generates this configuration for modules with an Android target by default.
 
-2. Add the dependencies for the `androidDeviceTest` source set:
+2. In the `gradle/libs.versions.toml` file, add the libraries for instrumented tests:
+
+   ```toml
+   [versions]
+   androidx-compose = "%androidx.compose%"
+   androidx-espresso = "3.7.0"
+
+   [libraries]
+   androidx-compose-uiTestManifest = { module = "androidx.compose.ui:ui-test-manifest", version.ref = "androidx-compose" }
+   androidx-espresso-core = { module = "androidx.test.espresso:espresso-core", version.ref = "androidx-espresso" }
+   ```
+
+   The Kotlin Multiplatform wizard adds the `androidx-testRunner` library to the version catalog by default.
+
+3. Add the dependencies for the `androidDeviceTest` source set:
 
    ```kotlin
    kotlin {
@@ -92,18 +114,18 @@ To run instrumented tests on an Android emulator or device, update the `shared/b
        sourceSets {
            getByName("androidDeviceTest").dependencies {
                // Runs the tests on the device
-               implementation("androidx.test:runner:1.7.0")
+               implementation(libs.androidx.testRunner)
                // Replaces the Espresso version that the UI testing library depends on
                // with the one that supports recent Android versions
-               implementation("androidx.test.espresso:espresso-core:3.7.0")
+               implementation(libs.androidx.espresso.core)
                // Declares the activity that the tests use to display the UI
-               implementation("androidx.compose.ui:ui-test-manifest:%androidx.compose%")
+               implementation(libs.androidx.compose.uiTestManifest)
            }
        }
    }
    ```
 
-3. Select **Build | Sync Project with Gradle Files** in the main menu, or click the Gradle refresh button in the
+4. Select **Build | Sync Project with Gradle Files** in the main menu, or click the Gradle refresh button in the
    build script editor.
 
 Now, you are ready to write and run common tests for the Compose Multiplatform UI.
@@ -222,19 +244,32 @@ Android local tests run on the JVM, so they need [Robolectric](https://robolectr
 Robolectric requires the `@RunWith(RobolectricTestRunner::class)` annotation, which isn't available in common code.
 To apply it only on Android, declare a base class for your tests with platform-specific implementations:
 
-1. In the `shared/build.gradle.kts` file, add the dependencies for the `androidHostTest` source set:
+1. In the `gradle/libs.versions.toml` file, add Robolectric:
+
+   ```toml
+   [versions]
+   robolectric = "4.18.1"
+
+   [libraries]
+   robolectric = { module = "org.robolectric:robolectric", version.ref = "robolectric" }
+   ```
+
+   If you haven't set up instrumented tests, also add the `androidx-espresso-core` and `androidx-compose-uiTestManifest`
+   libraries [described for the `androidDeviceTest` source set](#add-the-testing-library-to-dependencies).
+
+2. In the `shared/build.gradle.kts` file, add the dependencies for the `androidHostTest` source set:
 
    ```kotlin
    kotlin {
        //...
        sourceSets {
            getByName("androidHostTest").dependencies {
-               implementation("org.robolectric:robolectric:4.18.1")
+               implementation(libs.robolectric)
                // Replaces the Espresso version that the UI testing library depends on
                // with the one that supports recent Android versions
-               implementation("androidx.test.espresso:espresso-core:3.7.0")
+               implementation(libs.androidx.espresso.core)
                // Declares the activity that the tests use to display the UI
-               implementation("androidx.compose.ui:ui-test-manifest:%androidx.compose%")
+               implementation(libs.androidx.compose.uiTestManifest)
            }
        }
    }
@@ -243,20 +278,27 @@ To apply it only on Android, declare a base class for your tests with platform-s
    Check that the `kotlin.android {}` block includes `withHostTest { isIncludeAndroidResources = true }`.
    The Kotlin Multiplatform wizard generates this configuration by default.
 
-2. In the `shared/src/commonTest/kotlin/<package>` directory, create a `PlatformUiTest.kt` file
+3. In the `shared/src/commonTest/kotlin/<package>` directory, create a `PlatformUiTest.kt` file
    with the expected declaration:
 
    ```kotlin
    expect abstract class PlatformUiTest()
    ```
 
-   > Expected and actual classes are in [Beta](https://kotlinlang.org/docs/components-stability.html#stability-levels-explained),
-   > so the compiler reports a warning for each declaration. To suppress the warnings, add the `-Xexpect-actual-classes`
-   > compiler option to the `kotlin {}` block of the `shared/build.gradle.kts` file.
-   >
-   {style="note"}
+   Expected and actual classes are [Beta](https://kotlinlang.org/docs/components-stability.html#stability-levels-explained),
+   so the compiler reports a warning for each declaration.
+   To suppress the warnings, add the `-Xexpect-actual-classes` compiler option to the `shared/build.gradle.kts` file:
 
-3. In the `shared/src/androidHostTest/kotlin/<package>` directory, create a `PlatformUiTest.android.kt` file
+   ```kotlin
+   kotlin {
+       compilerOptions {
+           freeCompilerArgs.add("-Xexpect-actual-classes")
+       }
+       //...
+   }
+   ```
+
+4. In the `shared/src/androidHostTest/kotlin/<package>` directory, create a `PlatformUiTest.android.kt` file
    with the Android implementation that uses the Robolectric test runner:
 
    ```kotlin
@@ -267,14 +309,15 @@ To apply it only on Android, declare a base class for your tests with platform-s
    actual abstract class PlatformUiTest actual constructor()
    ```
 
-4. In the test source sets of the other targets, for example, `iosTest`, `jvmTest`, and `webTest`,
-   add empty implementations:
+5. In the test source sets of the other targets, for example, `iosTest`, `jvmTest`, and `webTest`,
+   add empty implementations. If you [run instrumented tests](#add-the-testing-library-to-dependencies),
+   add an empty implementation to the `androidDeviceTest` source set as well:
 
    ```kotlin
    actual abstract class PlatformUiTest actual constructor()
    ```
 
-5. Update your test classes to extend `PlatformUiTest`:
+6. Update your test classes to extend `PlatformUiTest`:
 
    ```kotlin
    class ExampleTest : PlatformUiTest() {
@@ -282,7 +325,7 @@ To apply it only on Android, declare a base class for your tests with platform-s
    }
    ```
 
-6. Run the tests using one of the following options:
+7. Run the tests using one of the following options:
 
    * In Android Studio or IntelliJ IDEA, click the green run icon in the gutter next to the `myTest()` function,
      choose **Run | ExampleTest.myTest**, then select **android (local)** in the popup.
@@ -325,14 +368,14 @@ Standard synchronization APIs, such as `waitForIdle()`, run the queued coroutine
 If a test checks the result of a coroutine right after launching it, run the queued tasks before the assertion,
 for example, by calling `waitForIdle()` or `mainClock.advanceTimeBy()`.
 
-To run a composition in a custom coroutine context, pass it to the `effectContext` parameter ofthe `runComposeUiTest()` function.
+To run a composition in a custom coroutine context, pass it to the `effectContext` parameter of the `runComposeUiTest()` function.
 
 For more details and examples of common failures, see the [Jetpack Compose testing migration guide](https://developer.android.com/develop/ui/compose/testing/migrate-v2).
 
 ## What's next
 
 * For a general overview of testing in a Kotlin Multiplatform project, see [Understand basic project structure](multiplatform-discover-project.md#integration-with-tests)
-and the [Test your multiplatform app](multiplatform-run-tests.md) tutorial.
+  and the [Test your multiplatform app](multiplatform-run-tests.md) tutorial.
 * For details on setting up and running JUnit-based tests for desktop targets, see [](compose-desktop-ui-testing.md).
 * For localization tests, see [](compose-localization-tests.md#testing-locales-on-different-platforms).
 * For information about advanced testing in Android Studio, including automation, see the [Test your app](https://developer.android.com/studio/test)

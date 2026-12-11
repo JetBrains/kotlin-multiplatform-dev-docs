@@ -16,7 +16,14 @@ To set up and run JUnit-based tests:
 
 1. Create a directory for desktop tests: `shared/src/jvmTest/kotlin`.
    If you selected the **Include tests** option in the wizard, the directory already exists.
-2. In the `shared/build.gradle.kts` file, add the following dependencies to the `jvmTest` source set:
+2. In the `gradle/libs.versions.toml` file, add the JUnit-based UI testing library to the `[libraries]` section:
+
+   ```toml
+   [libraries]
+   compose-uiTestJunit4 = { module = "org.jetbrains.compose.ui:ui-test-junit4", version.ref = "composeMultiplatform" }
+   ```
+
+3. In the `shared/build.gradle.kts` file, add the following dependencies to the `jvmTest` source set:
 
    ```kotlin
    kotlin { 
@@ -24,14 +31,14 @@ To set up and run JUnit-based tests:
        sourceSets { 
            //...
            jvmTest.dependencies {
-               implementation("org.jetbrains.compose.ui:ui-test-junit4:%org.jetbrains.compose%")
+               implementation(libs.compose.uiTestJunit4)
                implementation(compose.desktop.currentOs)
            }
        }
    }
    ```
 
-3. In the `shared/src/jvmTest/kotlin` directory, create an `ExampleTest.kt` file and copy the following code into it:
+4. In the `shared/src/jvmTest/kotlin` directory, create an `ExampleTest.kt` file and copy the following code into it:
 
     ```kotlin
     import androidx.compose.material3.Button
@@ -76,7 +83,7 @@ To set up and run JUnit-based tests:
     }
     ```
 
-4. To run the test, click the run icon in the gutter next to the `myTest()` function or run the following command in the terminal:
+5. To run the test, click the run icon in the gutter next to the `myTest()` function or run the following command in the terminal:
 
    ```shell
    ./gradlew :shared:jvmTest
