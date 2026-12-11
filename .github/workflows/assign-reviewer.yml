@@ -85,5 +85,5 @@ jobs:
           EVENT_NAME: ${{ github.event_name }}
           COMMENT_BODY: ${{ github.event.comment.body }}
 
-          DRY_RUN: "1"
+          DRY_RUN: "0"
         run: node .github/scripts/pick-reviewer.mjs
