@@ -1,4 +1,4 @@
-// Picks a technical-writer reviewer for a PR
+// Picks a technical-writer reviewer for a PR.
 
 import { readFile, appendFile } from 'node:fs/promises';
 
@@ -9,6 +9,11 @@ const DRY_RUN = process.env.DRY_RUN === '1';
 const FORCE = process.env.FORCE === '1';
 
 const OWNERS_FILE = '.github/twr-owners.json';
+
+// The label that asks for a reviewer. Nothing happens on a PR without it.
+const REQUEST_LABEL = 'needs-reviewer';
+// Put on when the request cannot be honoured, so the PR does not look simply ignored.
+const STUCK_LABEL = 'no-reviewer-found';
 
 const norm = (s) => String(s ?? '').trim().replace(/^@/, '').toLowerCase();
 
@@ -165,8 +170,6 @@ function ownersOf(rules, path) {
 const RANKING_DEFAULTS = {
     workload: { recentWeeks: 4 },
     history: { discount: 0.5, scanPullRequests: 30 },
-    // Deliberately far above a realistic load, so these people come last — but they do
-    // come, rather than being struck off.
     deprioritize: { penalty: 5 },
 };
 
@@ -267,6 +270,7 @@ if (process.env.EVENT_NAME === 'issue_comment') {
 
 const pr = await api(`/repos/${SLUG}/pulls/${PR}`);
 
+// Never touch a PR that is closed or merged, however the run was triggered.
 if (pr.state !== 'open') {
     say(`**Skipped:** PR is ${pr.merged_at ? 'merged' : pr.state}.`);
     await finish();
@@ -285,6 +289,7 @@ if (team.size === 0) {
     await finish();
 }
 
+// ---- a re-roll will not pick whoever is on the PR now ----
 
 const dropReviewers = FORCE
     ? pr.requested_reviewers.map((r) => r.login)
@@ -303,21 +308,16 @@ if (FORCE) {
 // ---- should we touch this PR at all? ----
 if (!FORCE) {
     const labels = pr.labels.map((l) => l.name.toLowerCase());
-    const changed = files.reduce((n, f) => n + f.additions + f.deletions, 0);
-    const docsOnly = files.every((f) => /\.(md|topic|txt)$/i.test(f.filename));
 
-    let reason =
-        pr.draft ? 'PR is a draft'
-            : pr.user.type === 'Bot' ? 'bot-authored PR'
-                : !team.has(authorKey) ? `author @${author} is not on the TWr team`
-                    : labels.includes('no-auto-review') ? 'label no-auto-review'
-                        : labels.includes('release') ? 'label release'
-                            : /^(release|rc|hotfix)\//.test(pr.head.ref) ? `release branch ${pr.head.ref}`
-                                : /^(release\b|\[release\])/i.test(pr.title) ? `release-looking title: ${pr.title}`
-                                    : pr.requested_reviewers.length
-                                        ? `already assigned to ${pr.requested_reviewers.map((r) => '@' + r.login).join(', ')}`
-                                        : (changed <= 3 && docsOnly) ? `one-liner (${changed} changed lines, docs only)`
-                                            : null;
+    let reason = null;
+    if (!labels.includes(REQUEST_LABEL)) reason = `no \`${REQUEST_LABEL}\` label`;
+    else if (pr.draft) reason = 'PR is a draft';
+    else if (pr.user.type === 'Bot') reason = 'bot-authored PR';
+    else if (!team.has(authorKey)) reason = `author @${author} is not on the TWr team`;
+    else if (labels.includes('no-auto-review')) reason = 'label no-auto-review';
+    else if (pr.requested_reviewers.length) {
+        reason = `already assigned to ${pr.requested_reviewers.map((r) => '@' + r.login).join(', ')}`;
+    }
 
     if (!reason) {
         const reviews = await paginate(`/repos/${SLUG}/pulls/${PR}/reviews`);
@@ -350,23 +350,26 @@ for (const path of paths) {
     }
 }
 
+// An owner who has left the team, or who is the author, cannot be assigned.
 const eligibleOwners = [...ownerHits.keys()].filter((key) => eligible.includes(key));
 const unknownOwners = [...ownerHits.keys()].filter((key) => !team.has(key));
 
 const pool = eligibleOwners.length ? eligibleOwners : eligible;
 const basis = eligibleOwners.length ? 'owner of the changed files'
-    : teamOwned ? 'random (these files belong to the whole team)'
-        : 'random (no owner available)';
+    : teamOwned ? 'least loaded (these files belong to the whole team)'
+        : 'least loaded (no owner for these files)';
 
 if (pool.length === 0) {
     say('**No reviewer available.** Nobody on the team is eligible for this PR.');
     if (FORCE) say('Nobody was removed — the PR is unchanged.');
     if (!DRY_RUN) {
         await api(`/repos/${SLUG}/issues/${PR}/labels`,
-            { method: 'POST', body: { labels: ['needs-reviewer'] } });
+            { method: 'POST', body: { labels: [STUCK_LABEL] } });
     }
     await finish();
 }
+
+// ---- who is least loaded ----
 
 const rows = pool.map((key) => ({
     key, open: 0, reviews: 0, hits: 0, low: lowPriority.has(key), score: 0,
@@ -479,6 +482,7 @@ if (DRY_RUN) {
     await finish();
 }
 
+// ---- act: remove the old pick only now that there is a new one ----
 if (dropReviewers.length) {
     await api(`/repos/${SLUG}/pulls/${PR}/requested_reviewers`,
         { method: 'DELETE', body: { reviewers: dropReviewers } });

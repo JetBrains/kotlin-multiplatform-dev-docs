@@ -2,7 +2,7 @@ name: Assign TWr reviewer
 
 on:
   pull_request:
-    types: [opened, ready_for_review, synchronize]
+    types: [labeled, ready_for_review]
   # Re-roll: comment "/reassign" (optionally "/reassign @login" to exclude someone).
   issue_comment:
     types: [created]
