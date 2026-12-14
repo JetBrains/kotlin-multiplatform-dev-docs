@@ -1,12 +1,10 @@
 [//]: # (title: WebGL interoperability)
-<primary-label ref="EAP"/>
+<primary-label ref="Experimental"/>
 
 <web-summary>
    Learn how to use WebGL with Compose Multiplatform:
    draw WebGL content into a texture, display it alongside Compose UI, and integrate JavaScript WebGL renderers in web apps.
 </web-summary>
-
-[//]: # (TODO After release change label to Experimental) 
 
 <tldr>
     You can include WebGL graphics in the Compose UI of your web app. Draw into a texture using the WebGL context that Compose provides,

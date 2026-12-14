@@ -4,48 +4,48 @@
 
 <vars>
     <!-- Kotlin -->
-    <var name="kotlinVersion" value="2.4.21"/>
-    <var name="kotlinEapVersion" value="2.5.0-RC"/>
-    <var name="kotlinLatestUrl" value="https://github.com/JetBrains/kotlin/releases/tag/v2.4.21"/>
+    <var name="kotlinVersion" value="2.5.0"/>
+    <var name="kotlinEapVersion" value="2.5.0-RC2"/>
+    <var name="kotlinLatestUrl" value="https://github.com/JetBrains/kotlin/releases/tag/v2.5.0"/>
     <var name="kmpLatestUrl" value="https://github.com/JetBrains/compose-multiplatform/releases"/>
-    <var name="languageVersion" value="2.4"/>
-    <var name="apiVersion" value="2.4"/>
+    <var name="languageVersion" value="2.5"/>
+    <var name="apiVersion" value="2.5"/>
     <var name="kotlinToolchainVersion" value="0.14"/>
 
     <!-- Compose Multiplatform -->
-    <var name="org.jetbrains.compose" value="1.12.2"/>
+    <var name="org.jetbrains.compose" value="1.13.0"/>
     <var name="org.jetbrains.compose-eap" value="1.13.0-rc01"/>
-    <var name="org.jetbrains.androidx.navigation" value="2.10.0-rc01"/>
+    <var name="org.jetbrains.androidx.navigation" value="2.10.0"/>
     <var name="org.jetbrains.androidx.lifecycle" value="2.11.0"/>
-    <var name="org.jetbrains.compose.material3.adaptive" value="1.3.0"/>
-    <var name="org.jetbrains.compose.material3" value="1.12.0-alpha03"/>
+    <var name="org.jetbrains.compose.material3.adaptive" value="1.4.0-alpha01"/>
+    <var name="org.jetbrains.compose.material3" value="1.13.0"/>
 
     <!-- Jetpack Compose -->
-    <var name="androidx.compose" value="1.12.1"/>
-    <var name="androidx.compose.material3-stable" value="1.4.0"/>
+    <var name="androidx.compose" value="1.13.0"/>
+    <var name="androidx.compose.material3-stable" value="1.5.0"/>
 
     <!-- Compose Hot Reload -->
     <var name="foojayResolverConventionVersion" value="1.2.0"/>
 
     <!-- KGP, AGP, Xcode -->
-    <var name="minGradleVersion" value="7.6.3"/>
-    <var name="maxGradleVersion" value="9.7.0"/>
+    <var name="minGradleVersion" value="8.14"/>
+    <var name="maxGradleVersion" value="9.8.1"/>
 
-    <var name="minAndroidGradleVersion" value="8.5.2"/>
-    <var name="maxAndroidGradleVersion" value="9.3.1"/>
+    <var name="minAndroidGradleVersion" value="8.8.2"/>
+    <var name="maxAndroidGradleVersion" value="9.4.1"/>
 
-    <var name="xcode" value="26.4"/>
+    <var name="xcode" value="27.0"/>
 
     <!-- Libraries and Frameworks -->
     <var name="coroutinesVersion" value="1.11.0"/>
-    <var name="serializationVersion" value="1.11.0"/>
-    <var name="sqlDelightVersion" value="2.3.2"/>
-    <var name="ktorVersion" value="3.5.2"/>
+    <var name="serializationVersion" value="1.13.0"/>
+    <var name="sqlDelightVersion" value="2.4.1"/>
+    <var name="ktorVersion" value="3.6.2"/>
     <var name="dateTimeVersion" value="0.8.0"/>
     <var name="koinVersion" value="4.2.2"/>
     <var name="skieVersion" value="0.10.15"/>
     <var name="kmpncVersion" value="1.0.6"/>
-    <var name="kspVersion" value="2.3.11"/>
+    <var name="kspVersion" value="2.3.12"/>
     <var name="vanniktechPublishPlugin" value="0.37.0"/>
     <var name="js-joda-timezone" value="^2.25.2"/>
     <var name="rubyVersion" value="4.0.6"/>

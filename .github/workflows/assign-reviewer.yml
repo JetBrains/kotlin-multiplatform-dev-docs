@@ -1,0 +1,89 @@
+name: Assign TWr reviewer
+
+on:
+  pull_request:
+    types: [labeled, ready_for_review]
+  # Re-roll: comment "/reassign" (optionally "/reassign @login" to exclude someone).
+  issue_comment:
+    types: [created]
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: PR number
+        required: true
+      exclude:
+        description: Comma-separated logins to exclude
+        required: false
+
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+
+concurrency:
+  group: assign-reviewer-${{ github.event.pull_request.number || github.event.issue.number || inputs.pr }}
+  cancel-in-progress: false
+
+jobs:
+  assign:
+    if: >-
+      github.repository == 'JetBrains/kotlin-multiplatform-dev-docs' &&
+      (github.event_name != 'pull_request' ||
+       github.event.pull_request.head.repo.full_name == github.repository) &&
+      (github.event_name != 'issue_comment' ||
+       (github.event.issue.pull_request &&
+        startsWith(github.event.comment.body, '/reassign') &&
+        contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'),
+                 github.event.comment.author_association)))
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Work out which PR, and whether this is a re-roll
+        id: ctx
+        env:
+          EVENT: ${{ github.event_name }}
+          PR_FROM_PULL: ${{ github.event.pull_request.number }}
+          PR_FROM_COMMENT: ${{ github.event.issue.number }}
+          PR_FROM_INPUT: ${{ inputs.pr }}
+          EXCLUDE_INPUT: ${{ inputs.exclude }}
+        run: |
+          set -euo pipefail
+          case "$EVENT" in
+            pull_request)      pr="$PR_FROM_PULL";    force=0; exclude="" ;;
+            issue_comment)     pr="$PR_FROM_COMMENT"; force=1; exclude="" ;;
+            workflow_dispatch) pr="$PR_FROM_INPUT";   force=1; exclude="$EXCLUDE_INPUT" ;;
+            *) echo "Unexpected event: $EVENT" >&2; exit 1 ;;
+          esac
+
+          # Digits only. Anything else is not a PR number.
+          case "$pr" in
+            ''|*[!0-9]*) echo "Not a PR number: '$pr'" >&2; exit 1 ;;
+          esac
+
+          # GitHub logins are letters, digits and hyphens; commas separate them.
+          exclude=$(printf '%s' "$exclude" | tr -cd 'A-Za-z0-9,-')
+
+          {
+            echo "pr=$pr"
+            echo "force=$force"
+            echo "exclude=$exclude"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Assign
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ steps.ctx.outputs.pr }}
+          FORCE: ${{ steps.ctx.outputs.force }}
+          EXCLUDE: ${{ steps.ctx.outputs.exclude }}
+
+          EVENT_NAME: ${{ github.event_name }}
+          COMMENT_BODY: ${{ github.event.comment.body }}
+
+          DRY_RUN: "0"
+        run: node .github/scripts/pick-reviewer.mjs
