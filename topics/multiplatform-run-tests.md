@@ -267,8 +267,24 @@ In the next steps, you'll add the implementations and their tests for Android an
 
 #### For Android
 
-1. In the `shared/src/androidMain/kotlin` directory, create a new `org.kmp.testing` package.
-2. In this package, create an `AndroidRuntime.kt` file with the actual implementation of the
+1. In the `shared/build.gradle.kts` file, check that the `kotlin.android {}` block enables local tests with
+   `withHostTest {}`:
+
+   ```kotlin
+   kotlin {
+       android {
+           //...
+           withHostTest {
+               isIncludeAndroidResources = true
+           }
+       }
+   }
+   ```
+
+   The Kotlin Multiplatform wizard adds this configuration by default. 
+    
+2. In the `shared/src/androidMain/kotlin` directory, create a new `org.kmp.testing` package.
+3. In this package, create an `AndroidRuntime.kt` file with the actual implementation of the
    `determineCurrentRuntime()` function:
 
     ```kotlin
@@ -281,15 +297,15 @@ In the next steps, you'll add the implementations and their tests for Android an
     }
     ```
 
-3. Create the directory for the `androidHostTest` source set:
+4. Create the directory for the `androidHostTest` source set:
  
    1. Right-click the `shared/src` directory and select **New | Directory**. The IDE presents a list of options.
    2. Start typing the `androidHostTest/kotlin` path to narrow down the selection, then choose it from the list:
 
       ![Creating Android test directory](create-android-test-dir.png){width=350}
 
-4. In the `androidHostTest/kotlin` directory, create a new `org.kmp.testing` package.
-5. In this package, create an `AndroidRuntimeTest.kt` file with the following Android test:
+5. In the `androidHostTest/kotlin` directory, create a new `org.kmp.testing` package.
+6. In this package, create an `AndroidRuntimeTest.kt` file with the following Android test:
 
     ```kotlin
     import kotlin.test.Test
