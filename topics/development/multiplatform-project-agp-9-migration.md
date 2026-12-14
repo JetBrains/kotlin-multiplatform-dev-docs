@@ -74,19 +74,27 @@ Make all three changes before syncing or building again. The old module configur
     agp = "9.0.1"
     ```
 
-3. In the `[plugins]` section, keep `androidApplication` and replace the `androidLibrary` entry with:
+### Extract the Android app entry point {id="android-app"}
+
+<!-- The structure tutorial includes this chapter after removing the legacy flags. Keep version changes outside it. -->
+Move the Android activity into a new `androidApp` module and keep the shared UI in `composeApp`.
+Complete both module configurations before syncing with Gradle.
+
+#### Register the Android-KMP library plugin
+
+1. In the `[plugins]` section of `gradle/libs.versions.toml`, keep `androidApplication` and replace the `androidLibrary` entry with:
 
     ```toml
     androidMultiplatformLibrary = { id = "com.android.kotlin.multiplatform.library", version.ref = "agp" }
     ```
 
-4. In the root `build.gradle.kts` file, replace `alias(libs.plugins.androidLibrary) apply false` with:
+2. In the root `build.gradle.kts` file, replace `alias(libs.plugins.androidLibrary) apply false` with:
 
     ```kotlin
     alias(libs.plugins.androidMultiplatformLibrary) apply false
     ```
 
-### Module for the Android app entry point {id="android-app"}
+#### Create the Android app module
 
 <!-- The sample has no Android actual declarations. Its entire androidMain directory belongs to the app. -->
 1. Create an `androidApp` directory at the project root and add this line to `settings.gradle.kts`:
@@ -134,7 +142,7 @@ Make all three changes before syncing or building again. The old module configur
     }
     ```
 
-### Configure the shared module to use the Android-KMP library plugin
+#### Configure the shared module to use the Android-KMP library plugin
 
 <!-- Configure the library namespace separately from the start. Compose resources stay in commonMain. -->
 Make the following changes in `composeApp/build.gradle.kts`:
@@ -177,7 +185,7 @@ Make the following changes in `composeApp/build.gradle.kts`:
    [preview tooling](compose-previews.md) for `App()` in `commonMain`. Keep `debugImplementation` in
    `androidApp` for the preview in `MainActivity.kt`. Leave the other targets and `compose.desktop {}` unchanged.
 
-### Build and run the migrated app
+#### Build and run the Android app
 
 <!-- Verify the new application module and exercise shared code and resources, not just Gradle sync. -->
 1. Sync the project with Gradle if you're using an IDE.
@@ -193,14 +201,14 @@ Make the following changes in `composeApp/build.gradle.kts`:
 
 The Android app now runs from `androidApp`. The time zone picker and its flag images still come from `composeApp`.
 
-<!-- This is also the starting point for the recommended structure tutorial. -->
-Compare your migrated project with the
-[old-project-structure-agp-9](https://github.com/kotlin-hands-on/get-started-with-cm/tree/old-project-structure-agp-9)
-branch of the sample repository.
+### Check out the sample after the migration
+
+The final state of the project following the steps above is available in the
+[android-app-extracted](https://github.com/kotlin-hands-on/get-started-with-cm/tree/android-app-extracted) branch.
 
 ## What's next
 
-To separate the desktop and web entry points as well, see the
-[desktop app step](multiplatform-project-recommended-structure.md#desktop-jvm-app) in the recommended project structure tutorial.
+To continue with the [recommended project structure](multiplatform-project-recommended-structure.md),
+keep your migrated project and skip to the [desktop app step](multiplatform-project-recommended-structure.md#desktop-jvm-app).
 The [new-project-structure](https://github.com/kotlin-hands-on/get-started-with-cm/tree/new-project-structure)
 branch shows this broader refactoring with `androidApp`, `desktopApp`, `webApp`, and `shared` modules.

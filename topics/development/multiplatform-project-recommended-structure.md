@@ -37,35 +37,42 @@ you can follow the guides below to extract the entry points into separate module
 
 ## Creating separate modules for app entry points
 
-In this tutorial, you'll move the desktop and web entry points out of `composeApp`.
+In this tutorial, you'll move the Android, desktop, and web entry points out of `composeApp`.
 Each app will depend on a shared library that contains the time zone picker and its flag images.
 The iOS app will continue to use an Xcode project.
 
-### Start with a separate Android app module {id="android-app"}
+### Choose your starting point
 
-<!-- This branch is the result of the AGP 9 tutorial, before desktop and web extraction. -->
-To follow along with the sample, clone the
+If your Android app already has its own module and the shared module uses the Android-KMP library plugin,
+skip to the [desktop app](#desktop-jvm-app). You can also start there with the
+[android-app-extracted](https://github.com/kotlin-hands-on/get-started-with-cm/tree/android-app-extracted) branch.
+
+To practice extracting the Android entry point, clone the
 [old-project-structure-agp-9](https://github.com/kotlin-hands-on/get-started-with-cm/tree/old-project-structure-agp-9)
-branch. The Android entry point is already in `androidApp`.
+branch. It uses Android Gradle plugin (AGP) 9.0.1 but still has a single Gradle module, `composeApp`.
 
 ```bash
 git clone --branch old-project-structure-agp-9 --single-branch https://github.com/kotlin-hands-on/get-started-with-cm.git
 cd get-started-with-cm
 ```
 
-If you've already migrated the sample to AGP 9, use your existing project instead.
-
-If your project is still using AGP 8, start with the [AGP 9 migration](multiplatform-project-agp-9-migration.md).
-The tutorial will take you through mandatory migration steps.
-
-The sample starts with two Gradle modules:
-
-* `androidApp` contains `MainActivity` and uses AGP 9's built-in Kotlin support.
-* `composeApp` uses the Android-KMP library plugin. It still contains the desktop and web entry points
-  and produces the `ComposeApp` framework for iOS.
-
+Use JDK 21 and install Android SDK Platform 36.
 Run the Gradle commands below from the project root. On Windows, use `gradlew.bat` instead of `./gradlew`.
-Complete each section's file changes before syncing with Gradle.
+Check that the original app builds with `./gradlew :composeApp:assembleDebug`.
+
+<!-- These opt-outs are specific to the legacy sample. The shared extraction steps use AGP 9 defaults. -->
+The sample temporarily disables built-in Kotlin and the new Android DSL so that the Android app and shared
+code can coexist in `composeApp`. You may see deprecation warnings when you build it.
+Remove both lines from `gradle.properties` before extracting the Android app:
+
+```properties
+android.builtInKotlin=false
+android.newDsl=false
+```
+
+Don't sync or build again until you've configured both modules below.
+
+<include from="multiplatform-project-agp-9-migration.md" element-id="android-app"/>
 
 ### Desktop JVM app {id="desktop-jvm-app"}
 
