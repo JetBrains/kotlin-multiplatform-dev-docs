@@ -1,7 +1,7 @@
 [//]: # (title: Testing Compose Multiplatform UI)
 
-UI testing in Compose Multiplatform is implemented using the same finders, assertions, actions, and matchers
-as the Jetpack Compose testing API. 
+UI testing in Compose Multiplatform uses the same finders, assertions, actions, and matchers
+as the Jetpack Compose testing API.
 If you're not familiar with them, read the [Test your Compose layout](https://developer.android.com/jetpack/compose/testing)
 article in the Jetpack Compose guide.
 
@@ -16,11 +16,17 @@ see the [Test your multiplatform app](multiplatform-run-tests.md) tutorial.
 
 ## How Compose Multiplatform testing is different from Jetpack Compose
 
-The Compose Multiplatform common test API doesn't rely on JUnit's `TestRule` class. 
-Instead, you call the `runComposeUiTest()` function from the `androidx.compose.ui.test.v2` package and invoke 
+The Compose Multiplatform common test API doesn't rely on JUnit's `TestRule` class.
+Instead, you call the `runComposeUiTest()` function from the `androidx.compose.ui.test.v2` package and invoke
 the test functions on the `ComposeUiTest` receiver.
 
 However, a JUnit-based API is available for [desktop targets](compose-desktop-ui-testing.md).
+
+> The `androidx.compose.ui.test.v2` package contains the current version of the test API.
+> The previous version from the `androidx.compose.ui.test` package is deprecated.
+> To update existing tests, see [](#migrate-to-compose-ui-tests-v2).
+>
+{style="note"}
 
 ## Write and run tests with Compose Multiplatform
 
@@ -34,15 +40,17 @@ To provide concrete examples, the instructions on this page follow the project s
 where the shared code is in the `shared` module.
 If some platforms in your project use native UI, the wizard puts the shared Compose code in the `sharedUI` module.
 
-When you select the **Include tests** option in the Kotlin Multiplatform wizard, it generates the basic structure
-for tests, including `*Test` source sets with sample tests. It doesn't add the UI testing library.
-
-If you are adding tests to an existing project, replace `shared` in paths and commands
-with the name of the module you are testing.
+When you select the **Include tests** option in the wizard, it generates `*Test` source sets with sample tests.
+If you do not have `*Test` source sets, create the `shared/src/commonTest/kotlin` directory.
 
 ### Add the testing library to dependencies
 
-To set up the UI testing library:
+> If your module has a different name, for example, `sharedUI`, replace `shared` in paths and commands
+> with the name of your module.
+>
+{style="note"}
+
+The wizard doesn't add the UI testing library, so set it up yourself:
 
 1. In the `gradle/libs.versions.toml` file, add the library to the `[libraries]` section:
 
@@ -57,24 +65,21 @@ To set up the UI testing library:
    kotlin {
        //...
        sourceSets {
-           // Adds the common test dependency
            commonTest.dependencies {
                //...
                implementation(libs.compose.uiTest)
-           }
-
-           // Adds the desktop test dependency
-           jvmTest.dependencies { 
-               implementation(compose.desktop.currentOs)
            }
        }
    }
    ```
 
-To run instrumented tests on an Android emulator or device, update the `shared/build.gradle.kts` file as follows:
+To run instrumented tests on an Android emulator or device, make the following changes:
 
-1. In the `kotlin.android {}` block, configure the instrumented test source set to depend on the common test source set,
-   and set the Android test instrumentation runner:
+1. In the `shared/build.gradle.kts` file, check that the `kotlin.android {}` block:
+   * configures the instrumented test source set to depend on the common test source set,
+   * sets the Android test instrumentation runner.
+   
+   The Kotlin Multiplatform wizard generates this configuration by default:
 
    ```kotlin
    kotlin {
@@ -90,23 +95,19 @@ To run instrumented tests on an Android emulator or device, update the `shared/b
    }
    ```
 
-   The Kotlin Multiplatform wizard generates this configuration for modules with an Android target by default.
-
-2. In the `gradle/libs.versions.toml` file, add the libraries for instrumented tests:
+2. In the `gradle/libs.versions.toml` file, add the library that declares the activity the tests use to display the UI:
 
    ```toml
    [versions]
    androidx-compose = "%androidx.compose%"
-   androidx-espresso = "3.7.0"
 
    [libraries]
    androidx-compose-uiTestManifest = { module = "androidx.compose.ui:ui-test-manifest", version.ref = "androidx-compose" }
-   androidx-espresso-core = { module = "androidx.test.espresso:espresso-core", version.ref = "androidx-espresso" }
    ```
 
-   The Kotlin Multiplatform wizard adds the `androidx-testRunner` library to the version catalog by default.
-
-3. Add the dependencies for the `androidDeviceTest` source set:
+3. In the `shared/build.gradle.kts` file, add the dependencies for the `androidDeviceTest` source set.
+   The Kotlin Multiplatform wizard adds the `androidx-testRunner` library to the version catalog and to
+   the source set by default:
 
    ```kotlin
    kotlin {
@@ -115,9 +116,6 @@ To run instrumented tests on an Android emulator or device, update the `shared/b
            getByName("androidDeviceTest").dependencies {
                // Runs the tests on the device
                implementation(libs.androidx.testRunner)
-               // Replaces the Espresso version that the UI testing library depends on
-               // with the one that supports recent Android versions
-               implementation(libs.androidx.espresso.core)
                // Declares the activity that the tests use to display the UI
                implementation(libs.androidx.compose.uiTestManifest)
            }
@@ -125,8 +123,8 @@ To run instrumented tests on an Android emulator or device, update the `shared/b
    }
    ```
 
-4. Select **Build | Sync Project with Gradle Files** in the main menu, or click the Gradle refresh button in the
-   build script editor.
+After you change the build files, select **Build | Sync Project with Gradle Files** in the main menu,
+or click the Gradle refresh button in the build script editor.
 
 Now, you are ready to write and run common tests for the Compose Multiplatform UI.
 
@@ -144,7 +142,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
@@ -153,7 +150,6 @@ import kotlin.test.Test
 
 class ExampleTest {
 
-    @OptIn(ExperimentalTestApi::class)
     @Test
     fun myTest() = runComposeUiTest {
         // Declares a mock UI to demonstrate API calls
@@ -211,8 +207,8 @@ The **android (local)** option of the gutter run icon starts Android local tests
 <tab title="Desktop">
 
 Use one of the following options:
-* In IntelliJ IDEA, click the green run icon in the gutter next to the `myTest()` function, choose **Run | ExampleTest.myTest**,
-  then select the JVM target in the popup.
+* In IntelliJ IDEA, click the green run icon in the gutter next to the `myTest()` function, choose
+  **Run | ExampleTest.myTest**, then select the JVM target in the popup.
 * Run the following command in the terminal:
 
    ```shell
@@ -220,13 +216,21 @@ Use one of the following options:
    ```
 
 </tab>
-<tab title="Wasm (headless browser)">
+<tab title="Web (headless browser)">
 
-Run the following command in the terminal:
+Run one of the following commands in the terminal:
 
-```shell
-./gradlew :shared:wasmJsTest
-```
+* For the Wasm target:
+
+   ```shell
+   ./gradlew :shared:wasmJsTest
+   ```
+
+* For the JS target:
+
+   ```shell
+   ./gradlew :shared:jsTest
+   ```
 
 </tab>
 </tabs>
@@ -254,8 +258,8 @@ To apply it only on Android, declare a base class for your tests with platform-s
    robolectric = { module = "org.robolectric:robolectric", version.ref = "robolectric" }
    ```
 
-   If you haven't set up instrumented tests, also add the `androidx-espresso-core` and `androidx-compose-uiTestManifest`
-   libraries [described for the `androidDeviceTest` source set](#add-the-testing-library-to-dependencies).
+   If you haven't set up instrumented tests, also add the `androidx-compose` version and
+   the `androidx-compose-uiTestManifest` library [described for instrumented tests](#add-the-testing-library-to-dependencies).
 
 2. In the `shared/build.gradle.kts` file, add the dependencies for the `androidHostTest` source set:
 
@@ -265,9 +269,6 @@ To apply it only on Android, declare a base class for your tests with platform-s
        sourceSets {
            getByName("androidHostTest").dependencies {
                implementation(libs.robolectric)
-               // Replaces the Espresso version that the UI testing library depends on
-               // with the one that supports recent Android versions
-               implementation(libs.androidx.espresso.core)
                // Declares the activity that the tests use to display the UI
                implementation(libs.androidx.compose.uiTestManifest)
            }
@@ -309,9 +310,10 @@ To apply it only on Android, declare a base class for your tests with platform-s
    actual abstract class PlatformUiTest actual constructor()
    ```
 
-5. In the test source sets of the other targets, for example, `iosTest`, `jvmTest`, and `webTest`,
-   add empty implementations. If you [run instrumented tests](#add-the-testing-library-to-dependencies),
-   add an empty implementation to the `androidDeviceTest` source set as well:
+5. In the `<package>` directory of each other test source set, create a file with an empty implementation,
+   for example, `shared/src/iosTest/kotlin/<package>/PlatformUiTest.ios.kt`.
+   For the project generated by the wizard, these are the `iosTest`, `jvmTest`, and `webTest` source sets.
+   If you [run instrumented tests](#add-the-testing-library-to-dependencies), add the `androidDeviceTest` source set as well:
 
    ```kotlin
    actual abstract class PlatformUiTest actual constructor()
@@ -337,28 +339,33 @@ To apply it only on Android, declare a base class for your tests with platform-s
 
 ## Migrate to Compose UI tests v2
 
+Jetpack Compose introduced [v2 versions of its testing APIs](https://developer.android.com/develop/ui/compose/testing/migrate-v2)
+that set up the test environment, such as `runComposeUiTest()`.
+Starting with 1.11.0, Compose Multiplatform supports the same v2 APIs on all platforms
+in the `androidx.compose.ui.test.v2` package.
+
+The v2 functions are the current API.
+They replace the functions from the `androidx.compose.ui.test` package, such as `runComposeUiTest()`,
+`runSkikoComposeUiTest()`, and `runDesktopComposeUiTest()`, which are now deprecated.
+
 > Migrate existing tests with caution, or consider keeping them on the deprecated functions and using v2 only for new tests.
-> 
-> The v2 functions use a different default test dispatcher, which queues and runs coroutines in order instead of immediately.
+>
+> The v2 functions change when coroutines run.
 > As a result, a migrated test can still pass but no longer check the behavior it was written for.
 > If you migrate a test, make sure it still fails when the behavior it covers breaks.
 >
 {style="warning"}
 
-Starting with Compose Multiplatform 1.11.0, the functions that set up the test environment have v2 versions
-in the `androidx.compose.ui.test.v2` package.
-The previous versions from the `androidx.compose.ui.test` package, such as `runComposeUiTest()`, `runSkikoComposeUiTest()`,
-and `runDesktopComposeUiTest()`, are deprecated.
+To migrate your tests, replace the imports of the deprecated functions with their v2 versions, for example:
 
-To migrate your tests, replace the imports of the deprecated functions with their v2 versions. For example:
-
-```kotlin
-// Before
-import androidx.compose.ui.test.runComposeUiTest
-
-// After
-import androidx.compose.ui.test.v2.runComposeUiTest
-```
+<compare type="top-bottom">
+    <code-block lang="kotlin">
+        import androidx.compose.ui.test.runComposeUiTest
+    </code-block>
+    <code-block lang="kotlin">
+        import androidx.compose.ui.test.v2.runComposeUiTest
+    </code-block>
+</compare>
 
 The v2 functions use `StandardTestDispatcher` as the default test dispatcher instead of `UnconfinedTestDispatcher`.
 Launched coroutines are queued and run in order instead of immediately.
@@ -366,11 +373,64 @@ This makes tests behave closer to production code and reveals timing issues that
 
 Standard synchronization APIs, such as `waitForIdle()`, run the queued coroutines, so most tests work without other changes.
 If a test checks the result of a coroutine right after launching it, run the queued tasks before the assertion,
-for example, by calling `waitForIdle()` or `mainClock.advanceTimeBy()`.
+for example, by calling `waitForIdle()` or `mainClock.advanceTimeBy()`:
 
-To run a composition in a custom coroutine context, pass it to the `effectContext` parameter of the `runComposeUiTest()` function.
+```kotlin
+import androidx.compose.material3.Text
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.test.v2.runComposeUiTest
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
+import kotlin.test.Test
+import kotlin.test.assertTrue
 
-For more details and examples of common failures, see the [Jetpack Compose testing migration guide](https://developer.android.com/develop/ui/compose/testing/migrate-v2).
+class SaveTest {
+
+    @Test
+    fun saveTest() = runComposeUiTest {
+        var saved = false
+        lateinit var scope: CoroutineScope
+        setContent {
+            scope = rememberCoroutineScope()
+            Text("Profile")
+        }
+
+        // Queues the coroutine, but doesn't run it
+        scope.launch { saved = true }
+
+        // Runs the queued coroutine.
+        // Without this call, the assertion fails on non-Android targets
+        waitForIdle()
+        assertTrue(saved)
+    }
+}
+```
+
+To run a composition in a custom coroutine context, pass a `ComposeUiTestConfig` object
+with the `effectContext` parameter to the `runComposeUiTest()` function:
+
+```kotlin
+import androidx.compose.ui.test.ComposeUiTestConfig
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.v2.runComposeUiTest
+import kotlinx.coroutines.CoroutineName
+import kotlin.test.Test
+
+class CustomContextTest {
+
+    @OptIn(ExperimentalTestApi::class)
+    @Test
+    fun customContextTest() = runComposeUiTest(
+        ComposeUiTestConfig(effectContext = CoroutineName("composition"))
+    ) {
+        setContent {
+            // Your UI under test
+        }
+    }
+}
+```
+
+For more examples of common failures and how to fix them, see the [Jetpack Compose testing migration guide](https://developer.android.com/develop/ui/compose/testing/migrate-v2).
 
 ## What's next
 
@@ -379,4 +439,4 @@ For more details and examples of common failures, see the [Jetpack Compose testi
 * For details on setting up and running JUnit-based tests for desktop targets, see [](compose-desktop-ui-testing.md).
 * For localization tests, see [](compose-localization-tests.md#testing-locales-on-different-platforms).
 * For information about advanced testing in Android Studio, including automation, see the [Test your app](https://developer.android.com/studio/test)
-article in the Android Studio documentation.
+  article in the Android Studio documentation.
