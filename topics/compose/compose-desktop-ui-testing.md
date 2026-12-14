@@ -32,7 +32,6 @@ To set up and run JUnit-based tests:
            //...
            jvmTest.dependencies {
                implementation(libs.compose.uiTestJunit4)
-               implementation(compose.desktop.currentOs)
            }
        }
    }
