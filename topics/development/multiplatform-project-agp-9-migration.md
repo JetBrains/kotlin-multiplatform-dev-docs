@@ -10,7 +10,9 @@ to keep Android as a target.
 
 <video src="https://www.youtube.com/v/m0Cq6J-V_RY" title="Migrating Kotlin projects to Android Gradle plugin 9.0"/>
 
-If you're migrating a library without an Android app, follow the [Android library migration guide](https://developer.android.com/kotlin/multiplatform/plugin#migrate).
+If you're migrating a library, follow the [Android library migration guide](https://developer.android.com/kotlin/multiplatform/plugin#migrate).
+The same guide applies to your app's shared module if it contains Android tests, Java sources, consumer
+ProGuard rules, or dependencies on Android libraries with product flavors.
 
 > You can hand over the migration to your AI agent of choice using our [prepared skill](https://github.com/Kotlin/kotlin-agent-skills/blob/main/skills/kotlin-tooling-agp9-migration/SKILL.md).
 > Keep in mind that AI processing results are not entirely predictable.
@@ -18,8 +20,16 @@ If you're migrating a library without an Android app, follow the [Android librar
 {style="note"}
 
 <!-- Link to the AGP compatibility requirements instead of predicting an AGP 10 release date or suggesting a single legacy flag. -->
-For build tool requirements and changes to the default settings, see the
-[AGP 9.0 release notes](https://developer.android.com/build/releases/agp-9-0-0-release-notes).
+## Before you start
+
+* For [AGP 9.0](https://developer.android.com/build/releases/agp-9-0-0-release-notes), use Gradle 9.1.0 or later
+  and JDK 17 or later. Built-in Kotlin requires Kotlin Gradle plugin 2.2.10 or later.
+* If you're using an IDE, use Android Studio Otter 3 Feature Drop (2025.2.3) or later,
+  or IntelliJ IDEA 2026.1 or later with the Android plugin updated.
+
+If you need to postpone the migration, you can temporarily [opt out of built-in Kotlin](https://developer.android.com/build/migrate-to-built-in-kotlin#opt-out-of-built-in-kotlin)
+by setting both `android.builtInKotlin=false` and `android.newDsl=false` in `gradle.properties`.
+Don't set these properties for this tutorial.
 
 ## Migration of a sample app
 
@@ -61,7 +71,7 @@ Make all three changes before syncing or building again. The old module configur
 2. In `gradle/libs.versions.toml`, update `agp` in the `[versions]` section:
 
     ```toml
-    agp = "9.0.0"
+    agp = "9.0.1"
     ```
 
 3. In the `[plugins]` section, keep `androidApplication` and replace the `androidLibrary` entry with:
@@ -105,6 +115,8 @@ Make all three changes before syncing or building again. The old module configur
 
    AGP 9.0 [includes Kotlin support](https://developer.android.com/build/migrate-to-built-in-kotlin),
    so you don't need to apply `org.jetbrains.kotlin.android`.
+   In your own app, also check the linked migration guide if you use `kotlin-kapt`,
+   `android.kotlinOptions {}`, or `kotlin.sourceSets {}` in the Android application module.
 
 4. Move the entire top-level `android {}` block from `composeApp/build.gradle.kts` into
    `androidApp/build.gradle.kts`, below `plugins {}`. Keep the namespace and application ID
@@ -152,8 +164,18 @@ Make the following changes in `composeApp/build.gradle.kts`:
 
 3. In `kotlin.sourceSets {}`, remove `androidMain.dependencies {}`. Keep `commonMain.dependencies {}`
    unchanged, including its `libs.compose.uiToolingPreview` dependency.
-4. Remove the top-level `dependencies {}` block that contains only `debugImplementation(libs.compose.uiTooling)`.
-   The tooling dependency is now in `androidApp`. Leave the other targets and `compose.desktop {}` unchanged.
+4. In the top-level `dependencies {}` block, replace `debugImplementation` with `androidRuntimeClasspath`:
+
+    ```kotlin
+    dependencies {
+        androidRuntimeClasspath(libs.compose.uiTooling)
+    }
+    ```
+
+   <!-- The activity preview and the common App preview need tooling in different modules. -->
+   The Android-KMP library plugin doesn't create a `debug` build type. This dependency supplies
+   [preview tooling](compose-previews.md) for `App()` in `commonMain`. Keep `debugImplementation` in
+   `androidApp` for the preview in `MainActivity.kt`. Leave the other targets and `compose.desktop {}` unchanged.
 
 ### Build and run the migrated app
 
@@ -174,6 +196,6 @@ The Android app now runs from `androidApp`. The time zone picker and its flag im
 ## What's next
 
 To separate the desktop and web entry points as well, see the
-[recommended project structure](multiplatform-project-recommended-structure.md).
+[desktop app step](multiplatform-project-recommended-structure.md#desktop-jvm-app) in the recommended project structure tutorial.
 The [new-project-structure](https://github.com/kotlin-hands-on/get-started-with-cm/tree/new-project-structure)
 branch shows this broader refactoring with `androidApp`, `desktopApp`, `webApp`, and `shared` modules.
