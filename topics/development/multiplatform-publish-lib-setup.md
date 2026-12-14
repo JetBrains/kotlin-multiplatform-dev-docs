@@ -188,13 +188,13 @@ By default, no artifacts of an Android library are published.
 > 
 {style="note"}
 
-To publish artifacts, add the `androidLibrary {}` block
+To publish artifacts, add the `android {}` block
 to the `shared/build.gradle.kts` file, and configure the publication using the KMP DSL.
 For example:
 
 ```kotlin
 kotlin {
-    androidLibrary {
+    android {
         namespace = "org.example.library"
         compileSdk = libs.versions.android.compileSdk.get().toInt()
         minSdk = libs.versions.android.minSdk.get().toInt()
@@ -219,7 +219,7 @@ As a result, you need to opt in to create test source sets and configurations. F
 
 ```kotlin
 kotlin {
-    androidLibrary {
+    android {
         // ...
 
         // Opt in to enable and configure host-side (unit) tests

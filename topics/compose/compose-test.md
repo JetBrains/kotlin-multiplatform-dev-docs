@@ -54,13 +54,13 @@ kotlin {
 
 If you need to run instrumented (emulator) tests for Android, amend your Gradle configuration as follows:
    
-1. In the `shared/build.gradle.kts` file, add the following code to the `androidLibrary {}` block
+1. In the `shared/build.gradle.kts` file, add the following code to the `kotlin.android {}` block
    to configure the instrumented test source set to depend on a common test source set.
 
    ```kotlin
    kotlin {
        //...
-       androidLibrary {
+       android {
            withDeviceTestBuilder { 
                sourceSetTreeName = "test"
            }

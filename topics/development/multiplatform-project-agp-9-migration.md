@@ -12,8 +12,8 @@ To update your project:
 
 <video src="https://www.youtube.com/v/m0Cq6J-V_RY" title="Migrating Kotlin projects to Android Gradle plugin 9.0"/>
 
-> Android Studio supports AGP 9.0.0 starting with Otter 3 Feature Drop 2025.2.3.
-> IntelliJ IDEA support for AGP 9.0.0 is expected in Q1 2026.
+> Android Studio supports AGP 9.0+ starting with Otter 3 Feature Drop 2025.2.3.
+> IntelliJ IDEA supports AGP 9.0+ since version 2026.1.
 > 
 {style="note"}
 
@@ -248,10 +248,10 @@ Now migrate to the new multiplatform library plugin:
     ```kotlin
     alias(libs.plugins.androidMultiplatformLibrary) apply false
     ```
-4. In the `composeApp/build.gradle.kts` file, instead of the `kotlin.androidTarget {}` block add a `kotlin.androidLibrary {}` block:
+4. In the `composeApp/build.gradle.kts` file, instead of the `kotlin.androidTarget {}` block add a `kotlin.android {}` block:
 
     ```kotlin
-    androidLibrary {
+    android {
         namespace = "compose.project.demo.composedemo"
         compileSdk = libs.versions.android.compileSdk.get().toInt()
     
@@ -264,7 +264,7 @@ Now migrate to the new multiplatform library plugin:
         }
     }
     ```
-5. Remove the `android {}` block from the `composeApp/build.gradle.kts` file, as it is now replaced with the `kotlin.androidLibrary {}` configuration.
+5. Remove the `android {}` block from the `composeApp/build.gradle.kts` file, as it is now replaced with the `kotlin.android {}` configuration.
 6. In the `dependencies {}` block, replace the `debugImplementation(libs.compose.uiTooling)` line with
    `androidRuntimeClasspath(libs.compose.uiTooling)`, as the new Android KMP library plugin doesn't
    support build variants.
@@ -295,12 +295,12 @@ When all of your code works with the new configuration:
     ```kotlin
     alias(libs.plugins.kotlinAndroid)
     ```
-5. In the `composeApp/build.gradle.kts` file, update the namespace in the `kotlin.androidLibrary {}` block
+5. In the `composeApp/build.gradle.kts` file, update the namespace in the `kotlin.android {}` block
    so that it doesn't conflict with the app's namespace. For example:
 
     ```kotlin
     kotlin {
-        androidLibrary {
+        android {
             namespace = "compose.project.demo.composedemolibrary"
             // ...
         }

@@ -104,12 +104,8 @@ combinations that you can use to enable Compose previews:
 * Compose Multiplatform 1.9, with the old `@Preview` annotation and Android configured with `androidTarget {}`.
 * Compose Multiplatform 1.10, with the old `@Preview` annotation and Android configured with `androidTarget {}`.
 * Compose Multiplatform 1.10, with the new `@Preview` annotation and Android configured with `androidTarget {}`.
-* Compose Multiplatform 1.10, with the new `@Preview` annotation and Android configured with `androidLibrary {}` with AGP 9.0.
+* Compose Multiplatform 1.10, with the new `@Preview` annotation and Android configured with `android {}` with AGP 9.0.
   See our [AGP 9.0 migration guide](multiplatform-project-agp-9-migration.md) for details on upgrading your KMP apps.
-
-> Support for AGP 9.0 is coming soon to IntelliJ IDEA, expected to arrive in Q1 2026.
->
-{style="note"}
 
 ### Available annotations
 
@@ -137,12 +133,7 @@ and the Android configuration is contained in the `androidTarget {}` block of yo
 
 For Android Gradle plugin 9.0, there is a new [KMP Android library plugin](https://developer.android.com/kotlin/multiplatform/plugin)
 (`com.android.kotlin.multiplatform.library`)
-which introduces the `androidLibrary {}` block for Android configuration.
+which introduces the `android {}` block for Android configuration.
 While it's also possible to use this plugin with AGP 8.x, that combination has known issues and is not recommended. 
-
-> AGP 9.0 is supported in the latest stable Android Studio,
-> but not supported in IntelliJ IDEA yet and is expected in Q1 2026.
->
-{style="note"}
 
 For details on upgrading to AGP 9.0, see [our migration page](multiplatform-project-agp-9-migration.md).

@@ -32,7 +32,7 @@ Consider the following `build.gradle(.kts)` file in the project's module that co
 
 ```kotlin
 kotlin {
-    android()
+    android { ... }
     iosArm64()
     iosSimulatorArm64()
 }
@@ -43,7 +43,7 @@ kotlin {
 
 ```groovy
 kotlin {
-    android()
+    android { ... }
     iosArm64()
     iosSimulatorArm64()
 }
@@ -75,7 +75,7 @@ target first, you'll see a warning:
 
 ```kotlin
 kotlin {
-    android()
+    android { ... }
     iosArm64()
     iosSimulatorArm64()
 
@@ -94,7 +94,7 @@ kotlin {
 
 ```groovy
 kotlin {
-    android()
+    android { ... }
     iosArm64()
     iosSimulatorArm64()
 

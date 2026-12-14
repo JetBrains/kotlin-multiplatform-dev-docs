@@ -280,10 +280,10 @@ Here are the necessary changes:
     ```kotlin
     alias(libs.plugins.androidMultiplatformLibrary) apply false
     ```
-4. In the `composeApp/build.gradle.kts` file, instead of the `kotlin.androidTarget {}` block add a `kotlin.androidLibrary {}` block:
+4. In the `composeApp/build.gradle.kts` file, instead of the `kotlin.androidTarget {}` block add a `kotlin.android {}` block:
 
     ```kotlin
-    androidLibrary {
+    android {
         namespace = "compose.project.demo.composedemo"
         compileSdk = libs.versions.android.compileSdk.get().toInt()
     
@@ -378,13 +378,13 @@ Isolate the corresponding code in a `sharedLogic` module:
             }
         }
         ```
-    5. For Android, instead of the `androidTarget {}` block, add the `androidLibrary {}` configuration to the
+    5. For Android, instead of the `androidTarget {}` block, add the `android {}` configuration to the
        `kotlin {}` block:
 
         ```kotlin
         kotlin {
             // ...
-            androidLibrary {
+            android {
                 namespace = "com.jetbrains.greeting.demo.sharedLogic"
                 compileSdk = libs.versions.android.compileSdk.get().toInt()
                 minSdk = libs.versions.android.minSdk.get().toInt()
@@ -507,13 +507,13 @@ Extract shared code implementing common UI elements in the `sharedUI` module:
         }
         ```
 
-    5. For Android, instead of the `androidTarget {}` block, add the `androidLibrary {}` configuration to the
+    5. For Android, instead of the `androidTarget {}` block, add the `android {}` configuration to the
        `kotlin {}` block:
 
         ```kotlin
         kotlin {
             // ...
-            androidLibrary {
+            android {
                 namespace = "com.jetbrains.greeting.demo.sharedUI"
                 compileSdk = libs.versions.android.compileSdk.get().toInt()
                 minSdk = libs.versions.android.minSdk.get().toInt()
