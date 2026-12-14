@@ -47,7 +47,153 @@ and the `iosApp` folder with the iOS project code and configuration.
 To extract an entry point to its own module, you need to create the module, move the code, and adjust
 configurations accordingly both for the new module and the common code module.
 
-<include from="multiplatform-project-agp-9-migration.md" element-id="android-app"/>
+<!-- Keep the AGP 8 extraction here: the AGP 9 guide now upgrades both modules together. -->
+### Module for the Android app entry point {id="android-app"}
+
+#### Create and configure the Android app module
+
+To create an Android app module (`androidApp`):
+
+1. Create the `androidApp` directory at the root of the project.
+2. Inside that directory, create an empty `build.gradle.kts` file and the `src` directory.
+3. Add the new module to project settings in the `settings.gradle.kts` file by adding this line at the end of the file:
+
+    ```kotlin
+    include(":androidApp")
+    ```
+4. Select **Build | Sync Project with Gradle Files** in the main menu, or click the Gradle refresh button in the
+   editor.
+
+#### Configure the build script for the Android app
+
+Configure the Gradle build script for the new module:
+
+1. In the `gradle/libs.versions.toml` file, add the Kotlin Android Gradle plugin to your version catalog:
+
+    ```toml
+    [plugins]
+    kotlinAndroid = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
+    ```
+
+2. In the `androidApp/build.gradle.kts` file, specify the plugins necessary for the Android app module:
+
+    ```kotlin
+    plugins {
+       alias(libs.plugins.kotlinAndroid)
+       alias(libs.plugins.androidApplication)
+       alias(libs.plugins.composeMultiplatform)
+       alias(libs.plugins.composeCompiler)
+    }
+    ```
+
+3. Make sure all of these plugins are mentioned in the **root** `build.gradle.kts` file:
+
+    ```kotlin
+    plugins {
+        alias(libs.plugins.kotlinAndroid) apply false
+        alias(libs.plugins.androidApplication) apply false
+        alias(libs.plugins.composeMultiplatform) apply false
+        alias(libs.plugins.composeCompiler) apply false
+        // ...
+    }
+    ```
+
+4. To add the necessary dependencies, copy existing dependencies from the `androidMain.dependencies {}` block
+   of the `composeApp` build script and add the dependency on the `composeApp` module itself.
+   In this example, the result should look like this:
+
+   ```kotlin
+   kotlin {
+       dependencies {
+           implementation(projects.composeApp)
+           implementation(libs.androidx.activity.compose)
+           implementation(libs.compose.uiToolingPreview)
+       }
+   }
+   ```
+
+5. Copy the entire `android {}` block with Android-specific configuration from the `composeApp/build.gradle.kts`
+   file to the `androidApp/build.gradle.kts` file.
+
+6. Copy the compiler options from the `androidTarget {}` block of the `composeApp/build.gradle.kts` file to
+   the `target {}` block of the `androidApp/build.gradle.kts` file. Place the import at the top of the file:
+
+    ```kotlin
+    import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+
+    kotlin {
+        target {
+            compilerOptions {
+                jvmTarget.set(JvmTarget.JVM_11)
+            }
+        }
+    }
+    ```
+
+   > If there are any other plugins or properties set up in the `composeApp` build script,
+   > make sure to migrate those to the `androidApp` build script as well.
+   >
+   {style="note"}
+
+7. Change the configuration of the `composeApp` module from an Android application to an Android library,
+   since that's what it effectively becomes. In `composeApp/build.gradle.kts`:
+   * Change the reference to the Gradle plugin:
+
+       <compare type="top-bottom">
+          <code-block lang="kotlin">
+              alias(libs.plugins.androidApplication)
+          </code-block>
+          <code-block lang="kotlin">
+              alias(libs.plugins.androidLibrary)
+          </code-block>
+       </compare>
+
+    * Remove the application property lines from the `android.defaultConfig {}` block:
+
+      <compare type="top-bottom">
+          <code-block lang="kotlin">
+              defaultConfig {
+                  applicationId = "compose.project.demo.composedemo"
+                  minSdk = libs.versions.android.minSdk.get().toInt()
+                  targetSdk = libs.versions.android.targetSdk.get().toInt()
+                  versionCode = 1
+                  versionName = "1.0"
+              }
+          </code-block>
+          <code-block lang="kotlin">
+              defaultConfig {
+                  minSdk = libs.versions.android.minSdk.get().toInt()
+              }
+          </code-block>
+       </compare>
+
+8. Select **Build | Sync Project with Gradle Files** in the main menu, or click the Gradle refresh button in the
+   editor.
+
+#### Move the code and run the Android app
+
+1. Move the `composeApp/src/androidMain` directory into the `androidApp/src/` directory,
+   but keep in mind the code that should remain cross-platform:
+
+   * Entry point code, like `MainActivity.kt` in our sample, must be in the `androidApp` module to properly build the Android app.
+   * All [expected and actual declarations](https://kotlinlang.org/docs/multiplatform/multiplatform-expect-actual.html)
+     must remain in the source sets of the common module (`composeApp` in our example) to be available for all platforms.
+     As you set up the dependency of `androidApp` on `composeApp`, the declarations are going to be available in entry point
+     code as well.
+
+2. Rename the `androidApp/src/androidMain` directory to `main`.
+3. If everything is configured correctly, the imports in the `androidApp/src/main/.../MainActivity.kt` file work
+   and the code compiles.
+4. When you're using IntelliJ IDEA or Android Studio, the IDE recognizes the new module and automatically creates a new
+   run configuration, **androidApp**.
+   If that doesn't happen, modify the **composeApp** Android run configuration manually:
+   1. In the run configuration dropdown, select **Edit Configurations**.
+   2. Find the **composeApp** configuration in the **Android** category.
+   3. In the **General | Module** field, change `composedemo.composeApp` to `composedemo.androidApp`.
+5. Start the new run configuration to make sure that the app runs as expected.
+6. If everything works correctly, in the `composeApp/build.gradle.kts` file, remove the `kotlin.sourceSets.androidMain.dependencies {}` block.
+
+You have extracted the Android entry point to a separate module.
 
 ### Desktop JVM app
 
