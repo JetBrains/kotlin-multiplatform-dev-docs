@@ -193,6 +193,11 @@ Make the following changes in `composeApp/build.gradle.kts`:
 
 The Android app now runs from `androidApp`. The time zone picker and its flag images still come from `composeApp`.
 
+<!-- This is also the starting point for the recommended structure tutorial. -->
+Compare your migrated project with the
+[old-project-structure-agp-9](https://github.com/kotlin-hands-on/get-started-with-cm/tree/old-project-structure-agp-9)
+branch of the sample repository.
+
 ## What's next
 
 To separate the desktop and web entry points as well, see the

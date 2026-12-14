@@ -37,18 +37,28 @@ you can follow the guides below to extract the entry points into separate module
 
 ## Creating separate modules for app entry points
 
-In this tutorial, you'll move the Android, desktop, and web entry points out of `composeApp`.
+In this tutorial, you'll move the desktop and web entry points out of `composeApp`.
 Each app will depend on a shared library that contains the time zone picker and its flag images.
 The iOS app will continue to use an Xcode project.
 
-### Module for the Android app entry point {id="android-app"}
+### Start with a separate Android app module {id="android-app"}
 
-<!-- Keep one migration path. The shared library and built-in Kotlin must be configured before extracting other apps. -->
-Start with the [AGP 9 migration tutorial](multiplatform-project-agp-9-migration.md).
-Follow it from the `old-project-structure` branch through running the migrated Android app.
-If you've already completed it, continue with the same project. Don't clone the sample again.
+<!-- This branch is the result of the AGP 9 tutorial, before desktop and web extraction. -->
+To follow along with the sample, clone the
+[old-project-structure-agp-9](https://github.com/kotlin-hands-on/get-started-with-cm/tree/old-project-structure-agp-9)
+branch. The Android entry point is already in `androidApp`.
 
-You should now have two Gradle modules:
+```bash
+git clone --branch old-project-structure-agp-9 --single-branch https://github.com/kotlin-hands-on/get-started-with-cm.git
+cd get-started-with-cm
+```
+
+If you've already migrated the sample to AGP 9, use your existing project instead.
+
+If your project is still using AGP 8, start with the [AGP 9 migration](multiplatform-project-agp-9-migration.md).
+The tutorial will take you through mandatory migration steps.
+
+The sample starts with two Gradle modules:
 
 * `androidApp` contains `MainActivity` and uses AGP 9's built-in Kotlin support.
 * `composeApp` uses the Android-KMP library plugin. It still contains the desktop and web entry points
