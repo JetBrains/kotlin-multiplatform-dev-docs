@@ -76,6 +76,8 @@ Create the test source set and add the necessary dependencies:
     }
     ```
 
+    <inline-frame src="/assets/compose-embeds/index.html?demo=test-click" width="100%" height="144px"/>
+
 4. To run the test, click the run icon in the gutter next to the `myTest()` function or run the following command in the terminal:
 
    ```shell

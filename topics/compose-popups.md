@@ -54,6 +54,8 @@ Box(Modifier.padding(24.dp)) {
 }
 ```
 
+<inline-frame src="/assets/compose-embeds/index.html?demo=popup-offset" width="100%" height="208px"/>
+
 For anchored placement, use a `PopupPositionProvider`:
 
 ```kotlin
@@ -94,6 +96,8 @@ Column(Modifier.padding(24.dp)) {
     }
 }
 ```
+
+<inline-frame src="/assets/compose-embeds/index.html?demo=popup-anchor" width="100%" height="208px"/>
 
 ## Customize behavior
 
