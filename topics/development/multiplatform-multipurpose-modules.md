@@ -1,4 +1,5 @@
 [//]: # (title: Build multipurpose shared modules with native platform code)
+<primary-label ref="alpha"/>
 
 <web-summary>
 Learn how to structure a Kotlin Multiplatform module so it ships a shared API, keeps iOS code in Swift via SwiftPM import, and remains usable as both a KMP library and a standalone Swift package.
@@ -13,7 +14,7 @@ You can structure a Kotlin Multiplatform module so that one repository serves tw
 
 The idea is to share the contract in Kotlin, keep rich iOS behavior in idiomatic Swift, and implement Android with the platform SDK in Kotlin — instead of rewriting Apple frameworks as Kotlin/Native in `iosMain`.
 
-> The iOS half of this pattern relies on [SwiftPM import](multiplatform-spm-import.md) (`swiftPMDependencies`), available since Kotlin **%kotlinVersion%** and currently in [Alpha](https://kotlinlang.org/docs/components-stability.html#stability-levels-explained).
+> The iOS half of this pattern relies on [SwiftPM import](multiplatform-spm-import.md) (`swiftPMDependencies`), which is currently in [Alpha](https://kotlinlang.org/docs/components-stability.html#stability-levels-explained).
 >
 {style="note"}
 
@@ -116,6 +117,11 @@ Keep the root and nested `Package.swift` manifests aligned so the same Swift tre
 > Multipurpose modules additionally keep a *native Swift* package that Swift engineers can develop and consume on its own.
 >
 {style="tip"}
+
+> Exporting a KMP module that itself uses SwiftPM import as a Swift package is not yet supported and might not work.
+> See [KT-84420](https://youtrack.jetbrains.com/issue/KT-84420) for details. Publish such a module through Gradle coordinates rather than as an exported Kotlin Swift package.
+>
+{style="note"}
 
 > Having both a root `Package.swift` and a nested `native/Package.swift` means you maintain two manifests that must stay in sync.
 > Remote package URLs, version pins (`exact:` / `from:`), products, and platform requirements need to match; otherwise standalone Swift consumers and the Gradle `localSwiftPackage` path can resolve different dependency graphs.
