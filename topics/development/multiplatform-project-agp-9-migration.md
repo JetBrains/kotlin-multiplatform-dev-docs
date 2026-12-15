@@ -27,23 +27,24 @@ ProGuard rules, or dependencies on Android libraries with product flavors.
 * If you're using an IDE, use Android Studio Otter 3 Feature Drop (2025.2.3) or later,
   or IntelliJ IDEA 2026.1 or later with the Android plugin updated.
 
-If you need to postpone the migration, you can temporarily [opt out of built-in Kotlin](https://developer.android.com/build/migrate-to-built-in-kotlin#opt-out-of-built-in-kotlin)
-by setting both `android.builtInKotlin=false` and `android.newDsl=false` in `gradle.properties`.
-Don't set these properties for this tutorial.
+> If you need to postpone the migration, you can temporarily [opt out of built-in Kotlin](https://developer.android.com/build/migrate-to-built-in-kotlin#opt-out-of-built-in-kotlin)
+> by setting both `android.builtInKotlin=false` and `android.newDsl=false` in `gradle.properties`.
+> This tutorial assumes that the properties are **not** set.
+> 
+{style="note"}
 
 ## Migration of a sample app
 
-<!-- Use the pre-migration branch, not main. The new-project-structure branch also separates other entry points. -->
 Start with the [old-project-structure](https://github.com/kotlin-hands-on/get-started-with-cm/tree/old-project-structure)
-branch of the Compose Multiplatform sample. To get a fresh copy, run:
+branch of the Compose Multiplatform sample.
+It uses AGP 8 and Gradle 8.14, and contains both the
+Android activity and the shared time zone picker in a single Gradle module, `composeApp`.
+To get a fresh copy, run:
 
 ```bash
 git clone --branch old-project-structure --single-branch https://github.com/kotlin-hands-on/get-started-with-cm.git
 cd get-started-with-cm
 ```
-
-The sample uses AGP 8.11.2 and Gradle 8.14.3. Its only Gradle module, `composeApp`, contains both the
-Android activity and the shared time zone picker. The `iosApp` directory contains the Xcode project.
 
 Use JDK 21 and install Android SDK Platform 36. Before you make any changes,
 build the original Android app from the project root:
@@ -57,11 +58,10 @@ On Windows, use `gradlew.bat` instead of `./gradlew`.
 You'll [update the build tools](#update-the-android-gradle-plugin-version),
 [move the Android app into `androidApp`](#android-app), and
 [configure `composeApp` as a multiplatform library](#configure-the-shared-module-to-use-the-android-kmp-library-plugin).
-Make all three changes before syncing or building again. The old module configuration doesn't work with AGP 9.0 defaults.
+Make all three changes before syncing or building again: The old module configuration doesn't work with AGP 9.0 defaults.
 
 ### Update the Android Gradle plugin version
 
-<!-- Upgrade first so the sample never needs a temporary Kotlin Android plugin or an intermediate Android library. -->
 1. In `gradle/wrapper/gradle-wrapper.properties`, replace the `distributionUrl` line with:
 
     ```text
@@ -76,7 +76,8 @@ Make all three changes before syncing or building again. The old module configur
 
 ### Extract the Android app entry point {id="android-app"}
 
-<!-- The structure tutorial includes this chapter after removing the legacy flags. Keep version changes outside it. -->
+<!-- The multiplatform-project-recommended-structure.md tutorial includes this section after removing the legacy flags.
+     Keep version changes outside it. -->
 Move the Android activity into a new `androidApp` module and keep the shared UI in `composeApp`.
 Complete both module configurations before syncing with Gradle.
 
@@ -96,15 +97,14 @@ Complete both module configurations before syncing with Gradle.
 
 #### Create the Android app module
 
-<!-- The sample has no Android actual declarations. Its entire androidMain directory belongs to the app. -->
 1. Create an `androidApp` directory at the project root and add this line to `settings.gradle.kts`:
 
     ```kotlin
     include(":androidApp")
     ```
 
-2. Create `androidApp/src` and move `composeApp/src/androidMain` to `androidApp/src/main`.
-   The `main` directory should now contain `AndroidManifest.xml`, `kotlin/` with `MainActivity.kt`, and `res/`.
+2. Create the `androidApp/src/main` directory and move the contents of `composeApp/src/androidMain` there.
+   The `main` directory should now contain `AndroidManifest.xml`, `kotlin/` with `MainActivity.kt`, and the `res` directory.
    Leave the package declaration in `MainActivity.kt` unchanged.
 
    > In your own project, keep Android [actual declarations](multiplatform-expect-actual.md) for shared code
@@ -112,7 +112,7 @@ Complete both module configurations before syncing with Gradle.
    >
    {style="note"}
 
-3. Create `androidApp/build.gradle.kts` with the following plugins:
+3. Create `androidApp/build.gradle.kts` and in it, add the following plugins:
 
     ```kotlin
     plugins {
@@ -123,8 +123,11 @@ Complete both module configurations before syncing with Gradle.
 
    AGP 9.0 [includes Kotlin support](https://developer.android.com/build/migrate-to-built-in-kotlin),
    so you don't need to apply `org.jetbrains.kotlin.android`.
-   In your own app, also check the linked migration guide if you use `kotlin-kapt`,
-   `android.kotlinOptions {}`, or `kotlin.sourceSets {}` in the Android application module.
+   
+   > In your own app, also check the linked migration guide if you use `kotlin-kapt`,
+   > `android.kotlinOptions {}`, or `kotlin.sourceSets {}` in the Android application module.
+   > 
+   {style="note"}
 
 4. Move the entire top-level `android {}` block from `composeApp/build.gradle.kts` into
    `androidApp/build.gradle.kts`, below `plugins {}`. Keep the namespace and application ID
@@ -144,7 +147,6 @@ Complete both module configurations before syncing with Gradle.
 
 #### Configure the shared module to use the Android-KMP library plugin
 
-<!-- Configure the library namespace separately from the start. Compose resources stay in commonMain. -->
 Make the following changes in `composeApp/build.gradle.kts`:
 
 1. In `plugins {}`, replace `alias(libs.plugins.androidApplication)` with:
@@ -180,26 +182,16 @@ Make the following changes in `composeApp/build.gradle.kts`:
     }
     ```
 
-   <!-- The activity preview and the common App preview need tooling in different modules. -->
-   The Android-KMP library plugin doesn't create a `debug` build type. This dependency supplies
-   [preview tooling](compose-previews.md) for `App()` in `commonMain`. Keep `debugImplementation` in
-   `androidApp` for the preview in `MainActivity.kt`. Leave the other targets and `compose.desktop {}` unchanged.
+   The Android-KMP library plugin doesn't create a `debug` build type.
+   This dependency supplies [preview tooling](compose-previews.md) for `App()` in `commonMain`.
+   Keep `debugImplementation` in `androidApp` for the preview in `MainActivity.kt`.
+
+The Android app now runs from `androidApp`. The time zone picker and its flag images still come from `composeApp`.
 
 #### Build and run the Android app
 
-<!-- Verify the new application module and exercise shared code and resources, not just Gradle sync. -->
-1. Sync the project with Gradle if you're using an IDE.
-2. Start an Android emulator or connect an Android device.
-3. From the project root, build and install the debug app:
-
-    ```bash
-    ./gradlew :androidApp:installDebug
-    ```
-
-4. Open **composedemo**. You should see **No location selected**. Tap **Select Location**
-   and check that the menu shows a flag next to each country. Select **Japan** to see the current time there.
-
-The Android app now runs from `androidApp`. The time zone picker and its flag images still come from `composeApp`.
+Verify that the new entry point works: in the IDE, sync the project with Gradle,
+select the **androidApp** run configuration and a target device, and click **Run**.
 
 ### Check out the sample after the migration
 

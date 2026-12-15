@@ -30,7 +30,7 @@ The general approach can be outlined as follows:
 If your project uses an older structure, with app entry points and shared code contained in a single module,
 you can follow the guides below to extract the entry points into separate modules.
 
-> With the default settings in Android Gradle plugin (AGP) 9, the Android application and the
+> With the default settings in Android Gradle plugin (AGP) 9.0+, the Android application and the
 > multiplatform library must be separate Gradle modules.
 > 
 {style="note"}
@@ -41,41 +41,40 @@ In this tutorial, you'll move the Android, desktop, and web entry points out of 
 Each app will depend on a shared library that contains the time zone picker and its flag images.
 The iOS app will continue to use an Xcode project.
 
-### Choose your starting point
-
-If your Android app already has its own module and the shared module uses the Android-KMP library plugin,
-skip to the [desktop app](#desktop-jvm-app). You can also start there with the
-[android-app-extracted](https://github.com/kotlin-hands-on/get-started-with-cm/tree/android-app-extracted) branch.
-
-To practice extracting the Android entry point, clone the
+The starting point is the
 [old-project-structure-agp-9](https://github.com/kotlin-hands-on/get-started-with-cm/tree/old-project-structure-agp-9)
-branch. It uses Android Gradle plugin (AGP) 9.0.1 but still has a single Gradle module, `composeApp`.
+branch. It uses AGP 9.0.1 but still has a single Gradle module, `composeApp`.
 
-```bash
-git clone --branch old-project-structure-agp-9 --single-branch https://github.com/kotlin-hands-on/get-started-with-cm.git
-cd get-started-with-cm
-```
+### Android app
 
-Use JDK 21 and install Android SDK Platform 36.
-Run the Gradle commands below from the project root. On Windows, use `gradlew.bat` instead of `./gradlew`.
-Check that the original app builds with `./gradlew :composeApp:assembleDebug`.
+To extract the Android entry point into its own module:
 
-<!-- These opt-outs are specific to the legacy sample. The shared extraction steps use AGP 9 defaults. -->
-The sample temporarily disables built-in Kotlin and the new Android DSL so that the Android app and shared
-code can coexist in `composeApp`. You may see deprecation warnings when you build it.
-Remove both lines from `gradle.properties` before extracting the Android app:
+1. Make sure to have JDK 21 and Android SDK Platform 36 installed.
+2. Clone the sample:
 
-```properties
-android.builtInKotlin=false
-android.newDsl=false
-```
+    ```bash
+    git clone --branch old-project-structure-agp-9 --single-branch https://github.com/kotlin-hands-on/get-started-with-cm.git
+    cd get-started-with-cm
+    ```
 
-Don't sync or build again until you've configured both modules below.
+3. Check that the original app builds with `./gradlew :composeApp:assembleDebug` (on Windows, use `gradlew.bat` instead of `./gradlew`).
+
+4. The sample temporarily disables built-in Kotlin and the new Android DSL so that the Android app and shared
+   code can coexist in `composeApp` with AGP 9.0+. You may see deprecation warnings when you build it.
+   Remove both lines from `gradle.properties` before extracting the Android app:
+
+    ```properties
+    android.builtInKotlin=false
+    android.newDsl=false
+    ```
+
+    Don't sync or build again until you've configured both modules below.
 
 <include from="multiplatform-project-agp-9-migration.md" element-id="android-app"/>
 
 ### Desktop JVM app {id="desktop-jvm-app"}
 
+Add the desktop app module:
 <!-- Keep the JVM target in the library. The desktop app needs a JVM variant of the shared code. -->
 1. Add `include(":desktopApp")` to `settings.gradle.kts` and create a `desktopApp` directory at the project root.
 2. In `gradle/libs.versions.toml`, add this entry to `[plugins]`:
@@ -107,15 +106,17 @@ Don't sync or build again until you've configured both modules below.
    `desktopApp/build.gradle.kts`. Keep `mainClass = "compose.project.demo.composedemo.MainKt"`.
 6. In `composeApp/build.gradle.kts`, remove the `TargetFormat` import and `jvmMain.dependencies {}`.
    Keep `jvm()` so the library still builds for desktop.
-7. Move `composeApp/src/jvmMain` to `desktopApp/src/main`. The entry point is now under `desktopApp/src/main/kotlin`.
-8. Run `./gradlew :desktopApp:run`. In **Local Time App**, select a country and check its local time.
-   Close the window to stop the app.
+7. Move `composeApp/src/jvmMain` to `desktopApp/src/main`.
+   The entry point is now under `desktopApp/src/main/kotlin`.
+8. Sync Gradle files and start the `desktopApp` run configuration or `./gradlew :desktopApp:run`
+   to check that the desktop app builds and runs.
 
 ### Web app
 
-<!-- Both web targets need the UI library. Only the executable needs the time zone database and the HTML page. -->
-1. Add `include(":webApp")` to `settings.gradle.kts` and create a `webApp` directory at the project root.
-2. Create `webApp/build.gradle.kts`:
+Add the web app module:
+
+1. Create a `webApp` directory at the project root and add the `include(":webApp")` line to `settings.gradle.kts`.
+2. Create the `webApp/build.gradle.kts` file:
 
     ```kotlin
     import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
@@ -147,7 +148,7 @@ Don't sync or build again until you've configured both modules below.
     }
     ```
 
-3. In `composeApp/build.gradle.kts`, remove both `binaries.executable()` calls and the
+3. In the `composeApp/build.gradle.kts` file, remove both `binaries.executable()` calls and the
    `webMain.dependencies {}` block. Keep the `js` and `wasmJs` targets with their `browser()` calls.
 4. Move `composeApp/src/webMain` to `webApp/src/webMain`, including both `kotlin` and `resources`.
 5. In `webApp/src/webMain/resources/index.html`, change the script's `src` from `composeApp.js` to `webApp.js`.
@@ -157,13 +158,12 @@ Don't sync or build again until you've configured both modules below.
     ./gradlew kotlinUpgradeYarnLock kotlinWasmUpgradeYarnLock
     ```
 
-7. Run `./gradlew :webApp:wasmJsBrowserDevelopmentRun`. Select a country in the browser and check its time.
-   Stop the server with **Ctrl+C**, then repeat with `./gradlew :webApp:jsBrowserDevelopmentRun`.
+7. Sync Gradle files and start the `webApp [wasmJs]` and `webApp [js]` run configurations or run
+   `./gradlew :webApp:wasmJsBrowserDevelopmentRun` and `./gradlew :webApp:jsBrowserDevelopmentRun` respectively.
 
 ### Configure the shared module
 
-<!-- Reuse the migrated library instead of applying the Android-KMP plugin a second time. -->
-Now that `composeApp` no longer launches an app, rename it to `shared`:
+Now that the `composeApp` module no longer launches an app, rename it to `shared` to reflect its function:
 
 1. Rename the `composeApp` directory to `shared` and replace `include(":composeApp")` with
    `include(":shared")` in `settings.gradle.kts`.
@@ -172,12 +172,14 @@ Now that `composeApp` no longer launches an app, rename it to `shared`:
    `composedemo.composeapp.generated.resources` with `composedemo.shared.generated.resources`
    in all six imports. The generated resource package depends on the module name, not the Android namespace.
 4. Keep the Android configuration, preview dependencies, and iOS framework settings in `shared/build.gradle.kts`.
-   Run `./gradlew :androidApp:installDebug` with an emulator running and check that the country flags appear.
+5. Sync the Gradle files and start the `androidApp` run configuration or 
+   run `./gradlew :androidApp:installDebug` with an emulator running
+   and open the **composedemo** app after it's installed.
 
 ### Update the iOS integration {id="update-the-ios-integration"}
 
 <!-- The framework name is independent of the Gradle project path. Update the search paths for both build configurations. -->
-On macOS with Xcode installed, point the iOS app at the renamed module:
+On macOS with Xcode installed, point the iOS app at the newly renamed `shared` module:
 
 1. Open `iosApp/iosApp.xcodeproj` in Xcode. Select the `iosApp` target.
 2. In **Build Phases | Compile Kotlin Framework**, replace the `./gradlew` line with:
@@ -198,12 +200,15 @@ If all your apps share the same UI, you can stop here. Compare the module layout
 
 ### (Optional) Separate shared logic and shared UI {collapsible="true"}
 
-If a platform uses a native UI, it can depend on the business logic without pulling in Compose.
+If a platform uses a native UI, it can depend on the business logic without pulling in Compose Multiplatform.
 In this sample, you'll move the time calculation into `sharedLogic` and keep all four apps using the same Compose UI.
 
 #### Create a shared logic module
 
-1. Add `include(":sharedLogic")` to `settings.gradle.kts` and create `sharedLogic/build.gradle.kts`:
+Create the files and move the corresponding source code:
+
+1. Create the `sharedLogic` directory and add the `include(":sharedLogic")` line to `settings.gradle.kts`.
+2. Create the `sharedLogic/build.gradle.kts` file:
 
     ```kotlin
     import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
@@ -240,7 +245,7 @@ In this sample, you'll move the time calculation into `sharedLogic` and keep all
 
    The public `currentTimeAt()` function takes a `TimeZone`, so `api` exposes the date and time library to callers.
 
-2. Create `sharedLogic/src/commonMain/kotlin/Time.kt` with these declarations:
+3. Create `sharedLogic/src/commonMain/kotlin/Time.kt` with these declarations:
 
     ```kotlin
     package compose.project.demo.composedemo
@@ -251,21 +256,26 @@ In this sample, you'll move the time calculation into `sharedLogic` and keep all
     import kotlinx.datetime.toLocalDateTime
     ```
 
-3. Move the entire `currentTimeAt()` function, including the nested `formatted()` function, from `App.kt`
-   to the end of `Time.kt`. Remove the `Clock`, `LocalTime`, and `toLocalDateTime` imports from `App.kt`.
-   Keep `TimeZone`. Both files use the same package, so you don't need to import `currentTimeAt()`.
-4. In `shared/build.gradle.kts`, replace `implementation(libs.kotlinx.datetime)` in `commonMain.dependencies {}`
-   with `implementation(projects.sharedLogic)`.
+4. Move the entire `currentTimeAt()` function, including the nested `formatted()` function, from `App.kt`
+   to the end of `Time.kt`.
+   Remove the `Clock`, `LocalTime`, and `toLocalDateTime` imports from `App.kt`, but keep `TimeZone`.
+5. In `shared/build.gradle.kts`, in `commonMain.dependencies {}`,
+   replace `implementation(libs.kotlinx.datetime)` with `implementation(projects.sharedLogic)`.
 
 #### Create a shared UI module
 
-<!-- Rename rather than duplicate the library to preserve its resources, preview tooling, and iOS framework. -->
+The `shared` module now contains only shared UI code. Rename it accordingly: 
+
 1. Rename the `shared` directory to `sharedUI`. In `settings.gradle.kts`, replace `include(":shared")`
    with `include(":sharedUI")`. Keep `include(":sharedLogic")`.
-2. Change `projects.shared` to `projects.sharedUI` in the three app build scripts.
+2. Change `projects.shared` to `projects.sharedUI` in all of the app's build scripts.
 3. In `sharedUI/src/commonMain/kotlin/compose/project/demo/composedemo/App.kt`, replace
    `composedemo.shared.generated.resources` with `composedemo.sharedui.generated.resources` in all six imports.
 4. Repeat the [iOS integration steps](#update-the-ios-integration) with `sharedUI` instead of `shared`
    in the Gradle task and framework search paths. Keep `import ComposeApp`.
-5. Run the Android, desktop, and web apps again using the commands above. Select **Japan** and check
-   the displayed time. The UI now calls `currentTimeAt()` in `sharedLogic`.
+5. The UI now calls `currentTimeAt()` in `sharedLogic`.
+   Run the apps again to test it.
+
+## What's next
+
+When you're sure of the general module structure, consider the [repository configuration](multiplatform-project-repository-configurations.md) for your project as a whole.
