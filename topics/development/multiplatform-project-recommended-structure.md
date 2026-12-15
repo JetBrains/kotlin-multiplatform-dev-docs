@@ -196,7 +196,7 @@ On macOS with Xcode installed, point the iOS app at the newly renamed `shared` m
 5. Select an iPhone simulator and run the `iosApp` scheme. Check that the picker appears.
 
 If all your apps share the same UI, you can stop here. Compare the module layout with the
-[new-project-structure branch](https://github.com/kotlin-hands-on/get-started-with-cm/tree/new-project-structure).
+[main branch of the sample](https://github.com/kotlin-hands-on/get-started-with-cm/).
 
 ### (Optional) Separate shared logic and shared UI {collapsible="true"}
 
