@@ -107,7 +107,7 @@ To get started, implement the basic layout in the common `App()` composable:
     > For an in-depth introduction, see [Managing state](https://developer.android.com/develop/ui/compose/state)
     > in the Jetpack Compose documentation.  
 
-   <inline-frame src="/assets/compose-embeds/index.html?demo=time-state" width="100%" height="176px"/>
+   <inline-frame src="/docs/multiplatform/assets/compose-embeds/index.html?demo=time-state" width="100%" height="176px"/>
    
 2. Run the application on Android and iOS:
 

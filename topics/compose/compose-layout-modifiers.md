@@ -28,7 +28,7 @@ private fun Greeting(name: String) {
 }
 ```
 
-<inline-frame src="/assets/compose-embeds/index.html?demo=modifier-chain" width="100%" height="128px"/>
+<inline-frame src="/docs/multiplatform/assets/compose-embeds/index.html?demo=modifier-chain" width="100%" height="128px"/>
 
 **The order of modifier functions in the chain is significant**. Each function makes changes to the `Modifier` returned by 
 the previous function, so the sequence of calls directly affects the composable's final behavior and appearance.
@@ -59,7 +59,7 @@ fun Card() {
 }
 ```
 
-<inline-frame src="/assets/compose-embeds/index.html?demo=modifier-size" width="100%" height="208px"/>
+<inline-frame src="/docs/multiplatform/assets/compose-embeds/index.html?demo=modifier-size" width="100%" height="208px"/>
 
 ### Padding modifiers
 
@@ -83,7 +83,7 @@ fun Card() {
 }
 ```
 
-<inline-frame src="/assets/compose-embeds/index.html?demo=modifier-baseline" width="100%" height="128px"/>
+<inline-frame src="/docs/multiplatform/assets/compose-embeds/index.html?demo=modifier-baseline" width="100%" height="128px"/>
 
 ### Offset modifiers
 
@@ -108,7 +108,7 @@ fun Card() {
 }
 ```
 
-<inline-frame src="/assets/compose-embeds/index.html?demo=modifier-offset" width="100%" height="112px"/>
+<inline-frame src="/docs/multiplatform/assets/compose-embeds/index.html?demo=modifier-offset" width="100%" height="112px"/>
 
 ## Scoped modifiers
 
@@ -131,7 +131,7 @@ fun MatchParentSizeComposable() {
 }
 ```
 
-<inline-frame src="/assets/compose-embeds/index.html?demo=modifier-match" width="100%" height="152px"/>
+<inline-frame src="/docs/multiplatform/assets/compose-embeds/index.html?demo=modifier-match" width="100%" height="152px"/>
 
 Another example of a scoped modifier is `weight`, available within the `RowScope` or `ColumnScope`. 
 It determines how much space a composable should occupy relative to its siblings:
@@ -159,7 +159,7 @@ fun Card() {
 }
 ```
 
-<inline-frame src="/assets/compose-embeds/index.html?demo=modifier-weight" width="100%" height="128px"/>
+<inline-frame src="/docs/multiplatform/assets/compose-embeds/index.html?demo=modifier-weight" width="100%" height="128px"/>
 
 ## Extracting and reusing modifiers 
 
@@ -187,7 +187,7 @@ fun Example() {
 }
 ```
 
-<inline-frame src="/assets/compose-embeds/index.html?demo=modifier-reuse" width="100%" height="200px"/>
+<inline-frame src="/docs/multiplatform/assets/compose-embeds/index.html?demo=modifier-reuse" width="100%" height="200px"/>
 
 ## Custom modifiers
 

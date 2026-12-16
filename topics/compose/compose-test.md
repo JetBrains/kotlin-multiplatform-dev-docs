@@ -165,7 +165,7 @@ class ExampleTest {
 }
 ```
 
-<inline-frame src="/assets/compose-embeds/index.html?demo=test-click" width="100%" height="144px"/>
+<inline-frame src="/docs/multiplatform/assets/compose-embeds/index.html?demo=test-click" width="100%" height="144px"/>
 
 To run tests:
 
