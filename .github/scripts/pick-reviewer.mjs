@@ -10,9 +10,7 @@ const FORCE = process.env.FORCE === '1';
 
 const OWNERS_FILE = '.github/twr-owners.json';
 
-// The label that asks for a reviewer. Nothing happens on a PR without it.
 const REQUEST_LABEL = 'needs-reviewer';
-// Put on when the request cannot be honoured, so the PR does not look simply ignored.
 const STUCK_LABEL = 'no-reviewer-found';
 
 const norm = (s) => String(s ?? '').trim().replace(/^@/, '').toLowerCase();
@@ -253,24 +251,22 @@ if (!process.env.GH_TOKEN || !SLUG || !Number.isInteger(PR) || PR <= 0) {
     throw new Error('Missing or invalid required env vars: GH_TOKEN, GITHUB_REPOSITORY, PR_NUMBER.');
 }
 
-// ---- "/reassign @someone": parse the comment before making any API calls ----
+// ---- "/reassign": parse the comment before making any API calls ----
 
 if (process.env.EVENT_NAME === 'issue_comment') {
     const firstLine = (process.env.COMMENT_BODY ?? '').split(/\r?\n/)[0].trim();
-    const m = /^\/reassign(?:\s+(.*))?$/.exec(firstLine);
+    const m = /^\/reassign\b(.*)$/.exec(firstLine);
     if (!m) {
         say(`**Skipped:** not a \`/reassign\` command.`);
         await finish();
     }
-    for (const [, login] of (m[1] ?? '')
-        .matchAll(/@([A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?)\b/g)) {
-        EXCLUDED.add(norm(login));
+    if (m[1].trim()) {
+        say(`\`/reassign\` takes no arguments — ignoring "${m[1].trim()}".`);
     }
 }
 
 const pr = await api(`/repos/${SLUG}/pulls/${PR}`);
 
-// Never touch a PR that is closed or merged, however the run was triggered.
 if (pr.state !== 'open') {
     say(`**Skipped:** PR is ${pr.merged_at ? 'merged' : pr.state}.`);
     await finish();
@@ -504,6 +500,14 @@ try {
     }
 } catch (err) {
     say(`\n⚠️ @${pick} was asked to review, but setting the assignee failed: ${err.message}`);
+}
+
+// ---- the request has been honoured, so the request label comes off ----
+try {
+    await api(`/repos/${SLUG}/issues/${PR}/labels/${encodeURIComponent(REQUEST_LABEL)}`,
+        { method: 'DELETE' });
+    say(`\nRemoved the \`${REQUEST_LABEL}\` label.`);
+} catch {
 }
 
 await finish();
