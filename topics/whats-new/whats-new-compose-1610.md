@@ -24,9 +24,8 @@ See the full list of changes for this release [on GitHub](https://github.com/Jet
 
 ## Breaking change: new Compose compiler Gradle plugin
 
-Starting with Kotlin 2.0.0, Compose Multiplatform requires the new Compose compiler Gradle plugin.
-See [the migration guide](compose-compiler.md#migrating-a-compose-multiplatform-project)
-for details.
+Starting with Kotlin 2.0.0, Compose Multiplatform requires the new Compose compiler Gradle plugin
+([`org.jetbrains.kotlin.plugin.compose`](https://plugins.gradle.org/plugin/org.jetbrains.kotlin.plugin.compose)).
 
 ## Across platforms
 
@@ -101,8 +100,8 @@ Compose Multiplatform also provides a general `ViewModelStoreOwner` implementati
 ### Support for Kotlin 2.0.0
 
 Kotlin 2.0.0 came out along with the new Gradle plugin for the Compose compiler.
-To use Compose Multiplatform with the latest compiler version, apply the plugin to the modules in your project
-(see [the migration guide](compose-compiler.md#migrating-a-compose-multiplatform-project) for details).
+To use Compose Multiplatform with the latest compiler version, apply the [`org.jetbrains.kotlin.plugin.compose`](https://plugins.gradle.org/plugin/org.jetbrains.kotlin.plugin.compose)
+plugin to the modules in your project.
 
 ## Desktop
 

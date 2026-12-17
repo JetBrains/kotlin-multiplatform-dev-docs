@@ -31,9 +31,8 @@ The latest Compose Multiplatform is always compatible with the latest version of
 There is no need to manually align their versions.
 Remember that using an EAP version of either product is still potentially unstable.
 
-Compose Multiplatform requires the Compose Compiler Gradle plugin applied with the same version
-as the Kotlin Multiplatform plugin.
-See [](compose-compiler.md#migrating-a-compose-multiplatform-project) for details.
+Compose Multiplatform requires the Compose Compiler Gradle plugin ([`org.jetbrains.kotlin.plugin.compose`](https://plugins.gradle.org/plugin/org.jetbrains.kotlin.plugin.compose))
+applied with the same version as the Kotlin Multiplatform plugin.
 
 Starting with Compose Multiplatform 1.8.0, the UI framework fully transitioned to the K2 compiler.
 To use the latest Compose Multiplatform release:
