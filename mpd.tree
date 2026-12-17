@@ -2,7 +2,7 @@
 <!DOCTYPE instance-profile SYSTEM "https://resources.jetbrains.com/writerside/1.0/product-profile.dtd">
 <instance-profile id="mpd" name="Kotlin Multiplatform" status="release" start-page="get-started.topic">
 	<toc-element toc-title="Get started" topic="get-started.topic"/>
-    <toc-element accepts-web-file-names="compose-multiplatform-setup.html,multiplatform-setup.html" topic="quickstart.md"/>
+    <toc-element accepts-web-file-names="compose-multiplatform-setup.html,multiplatform-setup.html,shipathon-starter-guide.html" topic="quickstart.md"/>
 	<toc-element toc-title="Kotlin Multiplatform overview">
 		<toc-element toc-title="What is Kotlin Multiplatform" topic="kmp-overview.md"/>
 		<toc-element toc-title="Supported platforms" topic="supported-platforms.md"/>
@@ -85,7 +85,7 @@
 		<toc-element toc-title="iOS-specific features">
 			<toc-element toc-title="Integration with SwiftUI" accepts-web-file-names="compose-ios-ui-integration.html" topic="compose-swiftui-integration.md"/>
 			<toc-element toc-title="Integration with UIKit" topic="compose-uikit-integration.md"/>
-            <toc-element toc-title="Liquid Glass" topic="ios-liquid-glass.md"/>
+            <toc-element toc-title="Liquid Glass implementation" topic="ios-liquid-glass.md"/>
 			<toc-element toc-title="Text input options" topic="compose-ios-text-input.md"/>
             <toc-element toc-title="Handling touch with native UI elements" topic="compose-ios-touch.md"/>
 			<toc-element toc-title="Accessibility support" topic="compose-ios-accessibility.md"/>
@@ -115,7 +115,7 @@
             <toc-element topic="compose-webgl-interop.md"/>
             <toc-element toc-title="WebAssembly (Wasm)" href="/docs/wasm-get-started.html"/>
         </toc-element>
-		<toc-element toc-title="Community libraries">
+		<toc-element toc-title="Community libraries" topic="compose-mutliplatform-community-libraries.md">
 			<toc-element toc-title="Displaying PDF files" topic="compose-pdf.md"/>
 			<toc-element toc-title="Sharing content" topic="compose-share-feature.md"/>
       <toc-element toc-title="Background tasks" topic="compose-background-tasks.md"/>
@@ -210,5 +210,4 @@
 	<toc-element toc-title="Redirect the old tutorial to Fleet" hidden="true"
 				 accepts-web-file-names="fleet.html"
 				 target-for-accept-web-file-names="https://www.jetbrains.com/help/fleet/getting-started.html"/>
-	<toc-element hidden="true" topic="shipathon-starter-guide.md"/>
 </instance-profile>
