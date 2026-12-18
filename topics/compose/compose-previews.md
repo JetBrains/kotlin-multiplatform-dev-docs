@@ -1,6 +1,6 @@
 [//]: # (title: Compose UI previews)
 
-You can create _preview_ composables to see your UI rendered in the IDE (IntelliJ IDEA and Android Studio) without running an emulator:
+You can annotate composables with `@Preview` to see your UI rendered in the IDE (IntelliJ IDEA and Android Studio) without running an emulator:
 
 ![Preview composables in IDE](compose-preview-split.png){width=700 style="block"}
 
@@ -141,7 +141,7 @@ Previews can also be enabled in older versions of Compose Multiplatform and Andr
 If you're using AGP 8.x, [declare the tooling dependency](#existing-project) using `debugImplementation` instead of
 `androidRuntimeClasspath`.
 
-### Deprecated annotation
+### Deprecated annotation (for Compose Multiplatform older than 1.10.0) {id="deprecated-annotation"}
 
 `org.jetbrains.compose.ui.tooling.preview.Preview` is the first multiplatform implementation of the `@Preview`
 annotation, emulating the Android-only experience. 
