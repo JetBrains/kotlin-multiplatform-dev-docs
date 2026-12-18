@@ -220,7 +220,7 @@ Consider an example where you need to target all modern Apple devices and Androi
 
 ```kotlin
 kotlin {
-    android()
+    android { ... }
     iosArm64()   // 64-bit iPhone devices
     macosArm64() // Modern Apple Silicon-based Macs
     watchosArm64() // Modern 64-bit Apple Watch devices

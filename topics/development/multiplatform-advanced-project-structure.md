@@ -174,7 +174,7 @@ for example, `kotlinx.coroutines`:
 
 ```kotlin
 kotlin {
-    android()     // Android
+    android { ... }     // Android
     iosArm64()          // iPhone devices 
     iosSimulatorArm64() // iPhone simulator on Apple Silicon Mac
 

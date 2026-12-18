@@ -85,14 +85,14 @@ Create a shared module to connect to both the existing Android application and y
    If you want to better understand the layout of the resulting project,
    see the [basics of Kotlin Multiplatform project structure](multiplatform-discover-project.md).
 
-5. Replace the `kotlin.android {}` block in the `shared/build.gradle.kts` with the following `androidLibrary {}` block,
+5. Replace the `kotlin.android {}` block in the `shared/build.gradle.kts` with the following `android {}` block,
    as the `shared` module will be used as a library for the Android application:
 
     ```kotlin
     import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
     kotlin {
-        androidLibrary {
+        android {
             namespace = "com.jetbrains.simplelogin.shared"
             compileSdk = libs.versions.android.compileSdk.get().toInt()
             compilerOptions {

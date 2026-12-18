@@ -11,7 +11,7 @@ What about modules which organize the source sets and rely on the dependencies?
 ## Optimal module structure
 
 The optimal module structure can vary depending on your goals and necessary targets.
-You can analyze the output of the [KMP IDE plugin wizard]() with different configurations and sets of targets
+You can compare projects created by the Kotlin Multiplatform IDE wizard with different sets of targets
 to see how we organize projects by default.
 
 The general approach can be outlined as follows:
@@ -30,586 +30,252 @@ The general approach can be outlined as follows:
 If your project uses an older structure, with app entry points and shared code contained in a single module,
 you can follow the guides below to extract the entry points into separate modules.
 
-> It is mandatory to separate your Android app entry points from common code if you intend to use Android Gradle Plugin 9 or newer.
-> See our [AGP 9 migration article](multiplatform-project-agp-9-migration.md) for details.
+> With the default settings in Android Gradle plugin (AGP) 9.0+, the Android application and the
+> multiplatform library must be separate Gradle modules.
 > 
 {style="note"}
 
 ## Creating separate modules for app entry points
 
-The example project that we will use to illustrate for a transition to the recommended structure is an older Compose Multiplatform sample
-which can be found in the [old-project-structure](https://github.com/kotlin-hands-on/get-started-with-cm/tree/old-project-structure)
-branch of the sample repository.
+In this tutorial, you'll move the Android, desktop, and web entry points out of `composeApp`.
+Each app will depend on a shared library that contains the time zone picker and its flag images.
+The iOS app will continue to use an Xcode project.
 
-The example consists of a single Gradle module (`composeApp`) that contains all the shared code and KMP entry points,
-and the `iosApp` folder with the iOS project code and configuration.
+The starting point is the
+[old-project-structure-agp-9](https://github.com/kotlin-hands-on/get-started-with-cm/tree/old-project-structure-agp-9)
+branch. It uses AGP 9.0.1 but still has a single Gradle module, `composeApp`.
 
-To extract an entry point to its own module, you need to create the module, move the code, and adjust
-configurations accordingly both for the new module and the common code module.
+### Android app
+
+To extract the Android entry point into its own module:
+
+1. Make sure to have JDK 21 and Android SDK Platform 36 installed.
+2. Clone the sample:
+
+    ```bash
+    git clone --branch old-project-structure-agp-9 --single-branch https://github.com/kotlin-hands-on/get-started-with-cm.git
+    cd get-started-with-cm
+    ```
+
+3. Check that the original app builds with `./gradlew :composeApp:assembleDebug` (on Windows, use `gradlew.bat` instead of `./gradlew`).
+
+4. The sample temporarily disables built-in Kotlin and the new Android DSL so that the Android app and shared
+   code can coexist in `composeApp` with AGP 9.0+. You may see deprecation warnings when you build it.
+   Remove both lines from `gradle.properties` before extracting the Android app:
+
+    ```properties
+    android.builtInKotlin=false
+    android.newDsl=false
+    ```
+
+    Don't sync or build again until you've configured both modules below.
 
 <include from="multiplatform-project-agp-9-migration.md" element-id="android-app"/>
 
-### Desktop JVM app
+### Desktop JVM app {id="desktop-jvm-app"}
 
-#### Create and configure the desktop app module
-
-To create a desktop app module (`desktopApp`):
-
-1. Create the `desktopApp` directory at the root of the project.
-2. Inside that directory, create an empty `build.gradle.kts` file and the `src` directory.
-3. Add the new module to project settings in the `settings.gradle.kts` file by adding this line:
-
-    ```kotlin
-    include(":desktopApp")
-    ```
-
-#### Configure the build script for the desktop app
-
-To make the desktop app build script work:
-
-1. In the `gradle/libs.versions.toml` file, add the Kotlin JVM Gradle plugin to your version catalog:
+Add the desktop app module:
+<!-- Keep the JVM target in the library. The desktop app needs a JVM variant of the shared code. -->
+1. Add `include(":desktopApp")` to `settings.gradle.kts` and create a `desktopApp` directory at the project root.
+2. In `gradle/libs.versions.toml`, add this entry to `[plugins]`:
 
     ```toml
-    [plugins]
     kotlinJvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
     ```
 
-2. In the `desktopApp/build.gradle.kts` file, specify the plugins necessary for the shared UI module:
+3. In the root `build.gradle.kts`, add `alias(libs.plugins.kotlinJvm) apply false` to `plugins {}`.
+4. Create `desktopApp/build.gradle.kts` with the following content:
 
     ```kotlin
+    import org.jetbrains.compose.desktop.application.dsl.TargetFormat
+
     plugins {
-       alias(libs.plugins.kotlinJvm)
-       alias(libs.plugins.composeMultiplatform)
-       alias(libs.plugins.composeCompiler)
+        alias(libs.plugins.kotlinJvm)
+        alias(libs.plugins.composeMultiplatform)
+        alias(libs.plugins.composeCompiler)
+    }
+
+    dependencies {
+        implementation(projects.composeApp)
+        implementation(compose.desktop.currentOs)
+        implementation(libs.kotlinx.coroutinesSwing)
     }
     ```
 
-3. Make sure all of these plugins are mentioned in the **root** `build.gradle.kts` file:
-
-    ```kotlin
-    plugins {
-        alias(libs.plugins.kotlinJvm) apply false
-        alias(libs.plugins.composeMultiplatform) apply false
-        alias(libs.plugins.composeCompiler) apply false
-        // ...
-    }
-    ```
-
-4. To add the necessary dependencies on other modules, copy existing dependencies from the
-   `commonMain.dependencies {}` and `jvmMain.dependencies {}` blocks
-   of the `composeApp` build script. In this example, the end result should look like this:
-
-   ```kotlin
-   kotlin {
-       dependencies { 
-           implementation(projects.sharedLogic)
-           implementation(projects.sharedUI)
-           implementation(compose.desktop.currentOs)
-           implementation(libs.kotlinx.coroutinesSwing)
-       }
-   }
-   ```
-
-5. Copy the `compose.desktop {}` block with desktop-specific configuration from the `composeApp/build.gradle.kts`
-   file to the `desktopApp/build.gradle.kts` file:
-
-    ```kotlin
-    compose.desktop {
-        application {
-            mainClass = "compose.project.demo.MainKt"
-
-            nativeDistributions {
-                targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb)
-                packageName = "compose.project.demo"
-                packageVersion = "1.0.0"
-            }
-        }
-    }
-    ```
-6. Select **Build | Sync Project with Gradle Files** in the main menu, or click the Gradle refresh button in the
-   editor.
-
-#### Move the code and run the desktop app
-
-After the configuration is complete, move the code of the desktop app to the new directory:
-
-1. In the `desktopApp/src` directory, create a new `main` directory.
-2. Move the `composeApp/src/jvmMain/kotlin` directory into the `desktopApp/src/main/` directory:
-   It's important that the package coordinates are aligned with the `compose.desktop {}` configuration.
-3. If everything is configured correctly, the imports in the `desktopApp/src/main/.../main.kt` file are working
-   and the code is compiling.
-4. To run your desktop app, modify the **composeApp [jvm]** run configuration:
-   1. In the run configuration dropdown, select **Edit Configurations**.
-   2. Find the **composeApp [jvm]** configuration in the **Gradle** category.
-   3. In the **Gradle project** field, change `ComposeDemo:composeApp` to `ComposeDemo:desktopApp`.
-5. Start the updated configuration to make sure that the app runs as expected.
-6. If everything works correctly:
-   * Delete the `composeApp/src/jvmMain` directory.
-   * In the `composeApp/build.gradle.kts` file, remove the desktop-related code:
-       * the `compose.desktop {}` block,
-       * the `jvmMain.dependencies {}` block inside the Kotlin `sourceSets {}` block,
-       * the `jvm()` target declaration inside the `kotlin {}` block.
+5. Move the entire `compose.desktop {}` block from `composeApp/build.gradle.kts` to the end of
+   `desktopApp/build.gradle.kts`. Keep `mainClass = "compose.project.demo.composedemo.MainKt"`.
+6. In `composeApp/build.gradle.kts`, remove the `TargetFormat` import and `jvmMain.dependencies {}`.
+   Keep `jvm()` so the library still builds for desktop.
+7. Move `composeApp/src/jvmMain` to `desktopApp/src/main`.
+   The entry point is now under `desktopApp/src/main/kotlin`.
+8. Sync Gradle files and start the `desktopApp` run configuration or `./gradlew :desktopApp:run`
+   to check that the desktop app builds and runs.
 
 ### Web app
 
-#### Create and configure the web app module
+Add the web app module:
 
-To create a web app module (`webApp`):
-
-1. Create the `webApp` directory at the root of the project.
-2. Inside that directory, create an empty `build.gradle.kts` file and the `src` directory.
-3. Add the new module to project settings in the `settings.gradle.kts` file by adding this line at the end of the file:
+1. Create a `webApp` directory at the project root and add the `include(":webApp")` line to `settings.gradle.kts`.
+2. Create the `webApp/build.gradle.kts` file:
 
     ```kotlin
-    include(":webApp")
-    ```
+    import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 
-#### Configure the build script for the web app
-
-To make the web app build script work:
-
-1. In the `webApp/build.gradle.kts` file, specify the plugins necessary for the shared UI module:
-
-        ```kotlin
-        plugins {
-           alias(libs.plugins.kotlinMultiplatform)
-           alias(libs.plugins.composeMultiplatform)
-           alias(libs.plugins.composeCompiler)
-        }
-        ```
-
-2. Make sure all of these plugins are mentioned in the **root** `build.gradle.kts` file:
-
-    ```kotlin
     plugins {
-        alias(libs.plugins.kotlinMultiplatform) apply false
-        alias(libs.plugins.composeMultiplatform) apply false
-        alias(libs.plugins.composeCompiler) apply false
-        // ...
+        alias(libs.plugins.kotlinMultiplatform)
+        alias(libs.plugins.composeMultiplatform)
+        alias(libs.plugins.composeCompiler)
     }
-    ```
 
-3. Copy the JavaScript and Wasm target declarations from the `composeApp/build.gradle.kts` file into the `kotlin {}` block
-   in the `webApp/build.gradle.kts` file:
-
-    ```kotlin
     kotlin {
         js {
             browser()
             binaries.executable()
         }
-
         @OptIn(ExperimentalWasmDsl::class)
         wasmJs {
             browser()
             binaries.executable()
         }
+        sourceSets {
+            webMain.dependencies {
+                implementation(projects.composeApp)
+                implementation(libs.compose.ui)
+                implementation(libs.compose.runtime)
+                implementation(npm("@js-joda/timezone", "2.22.0"))
+            }
+        }
     }
     ```
 
-4. Add the necessary dependencies on other modules:
+3. In the `composeApp/build.gradle.kts` file, remove both `binaries.executable()` calls and the
+   `webMain.dependencies {}` block. Keep the `js` and `wasmJs` targets with their `browser()` calls.
+4. Move `composeApp/src/webMain` to `webApp/src/webMain`, including both `kotlin` and `resources`.
+5. In `webApp/src/webMain/resources/index.html`, change the script's `src` from `composeApp.js` to `webApp.js`.
+6. Update the sample's Yarn lockfiles for the new module layout:
 
-   ```kotlin
-   kotlin {
-       sourceSets {
-           commonMain.dependencies { 
-               implementation(projects.sharedLogic)
-               // Provides the necessary entry point API
-               implementation(compose.ui)
-           }
-       }
-   }
-   ```
+    ```bash
+    ./gradlew kotlinUpgradeYarnLock kotlinWasmUpgradeYarnLock
+    ```
 
-5. Select **Build | Sync Project with Gradle Files** in the main menu, or click the Gradle refresh button in the
-   editor.
-
-#### Move the code and run the web app
-
-After the configuration is complete, move the code of the web app to the new directory:
-
-1. Move the entire `composeApp/src/webMain` directory into the `webApp/src` directory.
-   If everything is configured correctly, the imports in the `webApp/src/webMain/.../main.kt` file are working
-   and the code is compiling.
-2. In the `webApp/src/webMain/resources/index.html` file update the script name: from `composeApp.js` to `webApp.js`.
-3. To run your web app, modify the **composeApp [wasmJs]** run configuration:
-    1. In the run configuration dropdown, select **Edit Configurations**.
-    2. Find the **composeApp [wasmJs]** configuration in the **Gradle** category.
-    3. In the **Gradle project** field, change `ComposeDemo:composeApp` to `ComposeDemo:webApp`.
-4. Repeat for **composeApp [js]** to be able to run the JavaScript version, too.
-5. Start the run configurations to make sure that the app runs as expected.
-6. If everything works correctly:
-    * Delete the `composeApp/src/webMain` directory.
-    * In the `composeApp/build.gradle.kts` file, remove the web-related code:
-        * the `webMain.dependencies {}` block inside the Kotlin `sourceSets {}` block,
-        * the `js {}` and `wasmJs {}` target declarations inside the `kotlin {}` block.
+7. Sync Gradle files and start the `webApp [wasmJs]` and `webApp [js]` run configurations or run
+   `./gradlew :webApp:wasmJsBrowserDevelopmentRun` and `./gradlew :webApp:jsBrowserDevelopmentRun` respectively.
 
 ### Configure the shared module
 
-In the example app, both UI and business logic code are being shared, so it only needs a single shared module
-to hold all common code: you can simply repurpose `composeApp` as the common code module.
+Now that the `composeApp` module no longer launches an app, rename it to `shared` to reflect its function:
 
-[//]: # (TODO For an overview of other project configurations and ways of dealing with them, see our blogpost about the new recommended project structure [link])
+1. Rename the `composeApp` directory to `shared` and replace `include(":composeApp")` with
+   `include(":shared")` in `settings.gradle.kts`.
+2. In the build scripts for `androidApp`, `desktopApp`, and `webApp`, change `projects.composeApp` to `projects.shared`.
+3. In `shared/src/commonMain/kotlin/compose/project/demo/composedemo/App.kt`, replace
+   `composedemo.composeapp.generated.resources` with `composedemo.shared.generated.resources`
+   in all six imports. The generated resource package depends on the module name, not the Android namespace.
+4. Keep the Android configuration, preview dependencies, and iOS framework settings in `shared/build.gradle.kts`.
+5. Sync the Gradle files and start the `androidApp` run configuration or 
+   run `./gradlew :androidApp:installDebug` with an emulator running
+   and open the **composedemo** app after it's installed.
 
-The only thing you need to adjust in the Gradle configuration that is not related to connections with entry point modules
-is the new Android Library Gradle plugin.
-The new plugin is built specifically for multiplatform projects and is required to use AGP 9 and newer.
+### Update the iOS integration {id="update-the-ios-integration"}
 
-Here are the necessary changes:
+<!-- The framework name is independent of the Gradle project path. Update the search paths for both build configurations. -->
+On macOS with Xcode installed, point the iOS app at the newly renamed `shared` module:
 
-1. In `gradle/libs.versions.toml`,
-   add the Android-KMP library plugin to your version catalog:
+1. Open `iosApp/iosApp.xcodeproj` in Xcode. Select the `iosApp` target.
+2. In **Build Phases | Compile Kotlin Framework**, replace the `./gradlew` line with:
 
-    ```toml
-    [plugins]
-    androidMultiplatformLibrary = { id = "com.android.kotlin.multiplatform.library", version.ref = "agp" }
+    ```bash
+    ./gradlew :shared:embedAndSignAppleFrameworkForXcode
     ```
 
-2. In the `composeApp/build.gradle.kts` file, add the plugins necessary for the shared UI module:
+3. In **Build Settings | Framework Search Paths**, keep `$(inherited)` and set the Kotlin framework path
+   for both Debug and Release to `$(SRCROOT)/../shared/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)`.
+   Remove the old `composeApp` path.
+4. Leave `import ComposeApp` in `ContentView.swift` unchanged. It matches `baseName = "ComposeApp"`
+   in `shared/build.gradle.kts`, not the module directory name.
+5. Select an iPhone simulator and run the `iosApp` scheme. Check that the picker appears.
 
-    ```kotlin
-    plugins {
-       alias(libs.plugins.kotlinMultiplatform)
-       alias(libs.plugins.androidMultiplatformLibrary)
-       alias(libs.plugins.composeMultiplatform)
-       alias(libs.plugins.composeCompiler)
-    }
-    ```
-3. In the root `build.gradle.kts` file, add the following line to avoid conflicts in applying the plugin:
-
-    ```kotlin
-    alias(libs.plugins.androidMultiplatformLibrary) apply false
-    ```
-4. In the `composeApp/build.gradle.kts` file, instead of the `kotlin.androidTarget {}` block add a `kotlin.androidLibrary {}` block:
-
-    ```kotlin
-    androidLibrary {
-        namespace = "compose.project.demo.composedemo"
-        compileSdk = libs.versions.android.compileSdk.get().toInt()
-    
-        compilerOptions {
-            jvmTarget = JvmTarget.JVM_11
-        }
-    
-        androidResources {
-            enable = true
-        }
-    }
-    ```
-5. Remove the root `android {}` block from the `composeApp/build.gradle.kts` file.
-6. Remove the `androidMain` dependencies, since all code was moved to the app module:
-   delete the `kotlin.sourceSets.androidMain.dependencies {}` block.
-7. Check that the Android app is running as expected.
+If all your apps share the same UI, you can stop here. Compare the module layout with the
+[main branch of the sample](https://github.com/kotlin-hands-on/get-started-with-cm/).
 
 ### (Optional) Separate shared logic and shared UI {collapsible="true"}
 
-If some of the targets in your project implement native UI, it may be a good idea to separate common code
-into `sharedLogic` and `sharedUI` modules, so that app modules with native UI don't need to depend on Compose Multiplatform
-to use shared code.
-
-Below is an example of how you can approach this, based on the same sample app.
+If a platform uses a native UI, it can depend on the business logic without pulling in Compose Multiplatform.
+In this sample, you'll move the time calculation into `sharedLogic` and keep all four apps using the same Compose UI.
 
 #### Create a shared logic module
 
-Before actually creating a module, you need to decide on what is business logic, which code is both UI- and platform-independent.
-In this example, the only candidate is the `currentTimeAt()` function, which returns the exact time for a pair of
-location and time zone.
-By contrast, the `Country` data class relies on `DrawableResource` from Compose Multiplatform and cannot be separated from UI code.
+Create the files and move the corresponding source code:
 
-> If your project already has a `shared` module, for example, because you don't share all UI code,
-> then you can use this module instead of `sharedLogic`.
-> It may be nice to rename it to clearer distinguish shared logic from UI.
-> 
-{style="note"}
-
-Isolate the corresponding code in a `sharedLogic` module:
-
-1. Create the `sharedLogic` directory at the root of the project.
-2. Inside that directory, create an empty `build.gradle.kts` file and the `src` directory.
-3. Add the new module to `settings.gradle.kts` by adding this line at the end of the file:
+1. Create the `sharedLogic` directory and add the `include(":sharedLogic")` line to `settings.gradle.kts`.
+2. Create the `sharedLogic/build.gradle.kts` file:
 
     ```kotlin
-    include(":sharedLogic")
-    ```
-4. Configure the Gradle build script for the new module.
+    import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
+    import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
-    1. In the `gradle/libs.versions.toml` file, add the Android-KMP library plugin to your version catalog:
+    plugins {
+        alias(libs.plugins.kotlinMultiplatform)
+        alias(libs.plugins.androidMultiplatformLibrary)
+    }
 
-        ```toml
-        [plugins]
-        androidMultiplatformLibrary = { id = "com.android.kotlin.multiplatform.library", version.ref = "agp" }
-        ```
-
-    2. In the `sharedLogic/build.gradle.kts` file, specify the plugins necessary for the shared logic module:
-
-       ```kotlin
-       plugins {
-           alias(libs.plugins.kotlinMultiplatform)
-           alias(libs.plugins.androidMultiplatformLibrary)
-       }
-       ```
-    3. Make sure these plugins are mentioned in the **root** `build.gradle.kts` file:
-
-       ```kotlin
-       plugins {
-         alias(libs.plugins.androidMultiplatformLibrary) apply false
-         alias(libs.plugins.kotlinMultiplatform) apply false
-         // ...
-       }
-       ```
-    4. In the `sharedLogic/build.gradle.kts` file, specify the targets that the common module should support in this example:
-
-        ```kotlin
-        kotlin {
-            // There's no need for iOS framework configuration since sharedLogic
-            // is not going to be exported as a framework, only 'sharedUI' is.
-            iosArm64()
-            iosSimulatorArm64()
-     
-            jvm()
-     
-            js {
-                browser()
-            }
-     
-            @OptIn(ExperimentalWasmDsl::class)
-            wasmJs {
-                browser()
+    kotlin {
+        android {
+            namespace = "compose.project.demo.composedemo.logic"
+            compileSdk = libs.versions.android.compileSdk.get().toInt()
+            minSdk = libs.versions.android.minSdk.get().toInt()
+            compilerOptions {
+                jvmTarget.set(JvmTarget.JVM_11)
             }
         }
-        ```
-    5. For Android, instead of the `androidTarget {}` block, add the `androidLibrary {}` configuration to the
-       `kotlin {}` block:
+        iosArm64()
+        iosSimulatorArm64()
+        jvm()
+        js { browser() }
+        @OptIn(ExperimentalWasmDsl::class)
+        wasmJs { browser() }
 
-        ```kotlin
-        kotlin {
-            // ...
-            androidLibrary {
-                namespace = "com.jetbrains.greeting.demo.sharedLogic"
-                compileSdk = libs.versions.android.compileSdk.get().toInt()
-                minSdk = libs.versions.android.minSdk.get().toInt()
-        
-                compilerOptions {
-                    jvmTarget = JvmTarget.JVM_11
-                }
+        sourceSets {
+            commonMain.dependencies {
+                api(libs.kotlinx.datetime)
             }
         }
-        ```
-    6. Add the necessary time dependencies for the common and JavaScript source sets in the same
-       way they are declared for `composeApp`:
-
-        ```kotlin
-        kotlin {
-            sourceSets {
-                commonMain.dependencies {
-                    implementation("org.jetbrains.kotlinx:kotlinx-datetime:%dateTimeVersion%")
-                }
-                webMain.dependencies {
-                    implementation(npm("@js-joda/timezone", "%js-joda-timezone%"))
-                }
-            }
-        }
-        ```
-    7. Select **Build | Sync Project with Gradle Files** in the main menu, or click the Gradle refresh button in the
-       editor.
-
-5. Move the business logic code identified in the beginning:
-    1. Create a `commonMain/kotlin` directory inside `sharedLogic/src`.
-    2. Inside `commonMain/kotlin`, create the `CurrentTime.kt` file.
-    3. Move the `currentTimeAt` function from the original `App.kt` to `CurrentTime.kt`.
-6. Make the function available to the `App()` composable at its new place.
-   To do that, declare the dependency between `composeApp` and `sharedLogic` in the `composeApp/build.gradle.kts` file:
-
-    ```kotlin
-    commonMain.dependencies {
-        implementation(projects.sharedLogic)
     }
     ```
-7. Run **Build | Sync Project with Gradle Files** again to apply the changes.
-8. In the `composeApp/commonMain/.../App.kt` file, import the `currentTimeAt()` function to fix the code.
-9. Run the application to make sure that your new module functions properly.
 
-You have successfully isolated the shared logic into a separate module and used it cross-platform.
-Next step: creating a shared UI module.
+   The public `currentTimeAt()` function takes a `TimeZone`, so `api` exposes the date and time library to callers.
+
+3. Create `sharedLogic/src/commonMain/kotlin/Time.kt` with these declarations:
+
+    ```kotlin
+    package compose.project.demo.composedemo
+
+    import kotlin.time.Clock
+    import kotlinx.datetime.LocalTime
+    import kotlinx.datetime.TimeZone
+    import kotlinx.datetime.toLocalDateTime
+    ```
+
+4. Move the entire `currentTimeAt()` function, including the nested `formatted()` function, from `App.kt`
+   to the end of `Time.kt`.
+   Remove the `Clock`, `LocalTime`, and `toLocalDateTime` imports from `App.kt`, but keep `TimeZone`.
+5. In `shared/build.gradle.kts`, in `commonMain.dependencies {}`,
+   replace `implementation(libs.kotlinx.datetime)` with `implementation(projects.sharedLogic)`.
 
 #### Create a shared UI module
 
-Extract shared code implementing common UI elements in the `sharedUI` module:
+The `shared` module now contains only shared UI code. Rename it accordingly: 
 
-1. Create the `sharedUI` directory at the root of the project.
-2. Inside that directory, create an empty `build.gradle.kts` file and the `src` directory.
-3. Add the new module to `settings.gradle.kts` by adding this line at the end of the file:
+1. Rename the `shared` directory to `sharedUI`. In `settings.gradle.kts`, replace `include(":shared")`
+   with `include(":sharedUI")`. Keep `include(":sharedLogic")`.
+2. Change `projects.shared` to `projects.sharedUI` in all of the app's build scripts.
+3. In `sharedUI/src/commonMain/kotlin/compose/project/demo/composedemo/App.kt`, replace
+   `composedemo.shared.generated.resources` with `composedemo.sharedui.generated.resources` in all six imports.
+4. Repeat the [iOS integration steps](#update-the-ios-integration) with `sharedUI` instead of `shared`
+   in the Gradle task and framework search paths. Keep `import ComposeApp`.
+5. The UI now calls `currentTimeAt()` in `sharedLogic`.
+   Run the apps again to test it.
 
-    ```kotlin
-    include(":sharedUI")
-    ```
-4. Configure the Gradle build script for the new module:
+## What's next
 
-    1. If you haven't done this for the `sharedLogic` module, in `gradle/libs.versions.toml`,
-       add the Android-KMP library plugin to your version catalog:
-
-        ```toml
-        [plugins]
-        androidMultiplatformLibrary = { id = "com.android.kotlin.multiplatform.library", version.ref = "agp" }
-        ```
-
-    2. In the `sharedUI/build.gradle.kts` file, specify the plugins necessary for the shared UI module:
-
-        ```kotlin
-        plugins {
-           alias(libs.plugins.kotlinMultiplatform)
-           alias(libs.plugins.androidMultiplatformLibrary)
-           alias(libs.plugins.composeMultiplatform)
-           alias(libs.plugins.composeCompiler)
-        }
-        ```
-
-    3. Make sure all of these plugins are mentioned in the **root** `build.gradle.kts` file:
-
-        ```kotlin
-        plugins {
-            alias(libs.plugins.androidMultiplatformLibrary) apply false
-            alias(libs.plugins.composeMultiplatform) apply false
-            alias(libs.plugins.composeCompiler) apply false
-            alias(libs.plugins.kotlinMultiplatform) apply false
-            // ...
-        }
-        ```
-
-    4. In the `kotlin {}` block, specify the targets that the shared UI module should support in this example:
-
-        ```kotlin
-        kotlin {
-            listOf(
-                iosArm64(),
-                iosSimulatorArm64()
-            ).forEach { iosTarget ->
-                iosTarget.binaries.framework {
-                    // This is the name of the iOS framework you're going
-                    // to import in your Swift code.
-                    baseName = "sharedUI"
-                    isStatic = true
-                }
-            }
-     
-            jvm()
-     
-            js {
-                browser()
-                binaries.executable()
-            }
-     
-            @OptIn(ExperimentalWasmDsl::class)
-            wasmJs {
-                browser()
-                binaries.executable()
-            }
-        }
-        ```
-
-    5. For Android, instead of the `androidTarget {}` block, add the `androidLibrary {}` configuration to the
-       `kotlin {}` block:
-
-        ```kotlin
-        kotlin {
-            // ...
-            androidLibrary {
-                namespace = "com.jetbrains.greeting.demo.sharedUI"
-                compileSdk = libs.versions.android.compileSdk.get().toInt()
-                minSdk = libs.versions.android.minSdk.get().toInt()
-         
-                compilerOptions {
-                    jvmTarget = JvmTarget.JVM_11
-                }
-       
-                // Enables Compose Multiplatform resources to be used in the Android app
-                androidResources {
-                    enable = true
-                }
-            }
-        }
-        ```
-
-    6. Add the necessary dependencies for the shared UI in the same way they are declared for `composeApp`:
-
-       ```kotlin
-       kotlin {
-           sourceSets {
-               commonMain.dependencies { 
-                   implementation(projects.sharedLogic)
-                   implementation(compose.runtime)
-                   implementation(compose.foundation)
-                   implementation(compose.material3)
-                   implementation(compose.ui)
-                   implementation(compose.components.resources)
-                   implementation(compose.components.uiToolingPreview)
-                   implementation(libs.androidx.lifecycle.viewmodelCompose)
-                   implementation(libs.androidx.lifecycle.runtimeCompose)
-                   implementation("org.jetbrains.kotlinx:kotlinx-datetime:%dateTimeVersion%")
-               }
-           }
-       }
-       ```
-    7. Select **Build | Sync Project with Gradle Files** in the main menu, or click the Gradle refresh button in the
-       editor.
-5. Create a new `commonMain/kotlin` directory inside `sharedUI/src`.
-6. Move resource files to the `sharedUI` module: the entire directory of `composeApp/commonMain/composeResources` should
-   be relocated to `sharedUI/commonMain/composeResources`.
-7. In the `sharedUI/src/commonMain/kotlin directory`, create a new `App.kt` file.
-8. Copy the entire contents of the original `composeApp/src/commonMain/.../App.kt` to the new `App.kt` file.
-9. Temporarily comment out all code in the old `App.kt` file.
-   This will allow you to test whether the shared UI module is working before removing the old code completely.
-10. The new `App.kt` file should work as expected, except for resource imports, which are now located in a
-    different package.
-    Reimport the `Res` object and all drawable resources with the correct path, for example:
-
-    <compare type="top-bottom">
-    <code-block lang="kotlin">
-        import demo.composeapp.generated.resources.mx
-    </code-block>
-    <code-block lang="kotlin">
-        import demo.sharedui.generated.resources.mx
-    </code-block>
-    </compare>
-11. To make the new `App()` composable available to the entry points in your app modules that rely on it,
-    add the dependency to the corresponding `build.gradle.kts` files:
-
-    ```kotlin
-    kotlin {
-        sourceSets {
-            commonMain.dependencies {
-                implementation(projects.sharedUI)
-                // ...
-            }
-        }
-    }
-    ```
-12. Run your apps to check that the new module works to supply app entry points with shared UI code.
-13. Remove the `composeApp/src/commonMain/.../App.kt` file.
-
-You have successfully moved the cross-platform UI code into a dedicated module.
-
-### Update the iOS integration
-
-Since the iOS app entry point is not built as a separate Gradle module, you can embed the source code into any module.
-In this example, you can leave it inside `shared`:
-
-1. Move the `composeApp/src/iosMain` directory into the `shared/src` directory.
-2. Configure the Xcode project to consume the framework produced by the `shared` module:
-    1. Select the **File | Open Project in Xcode** menu item.
-    2. Click the **iosApp** project in the **Project navigator** tool window, then select the **Build Phases** tab.
-    3. Find the **Compile Kotlin Framework** phase.
-    4. Find the line starting with `./gradlew` and replace `composeApp` with `sharedUi`:
-
-        ```text
-        ./gradlew :shared:embedAndSignAppleFrameworkForXcode
-        ```
-   
-    5. Note that the import in the `ContentView.swift` file needs to stay the same because it matches the `baseName` parameter from
-       Gradle configuration of the iOS target,
-       not the actual name of the module.
-       If you change the framework name in the `shared/build.gradle.kts` file, you need to change the import directive accordingly.
-
-3. Run the app from Xcode or using the **iosApp** run configuration in IntelliJ IDEA
-
-<!-- ## What's next -->
+When you're sure of the general module structure, consider the [repository configuration](multiplatform-project-repository-configurations.md) for your project as a whole.
