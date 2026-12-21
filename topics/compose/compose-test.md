@@ -435,12 +435,6 @@ class CustomContextTest {
 
 For more examples of common failures and how to fix them, see the [Jetpack Compose testing migration guide](https://developer.android.com/develop/ui/compose/testing/migrate-v2).
 
-> Physics differs between platforms. For example, scrolling inertia and friction vary by platform and device,
-> so the same scrolling speed can result in different scroll positions.
-> Run your UI tests on each target platform to check the expected behavior.
->
-{style="tip"}
-
 ## What's next
 
 * For a general overview of testing in a Kotlin Multiplatform project, see [Understand basic project structure](multiplatform-discover-project.md#integration-with-tests)
