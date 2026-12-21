@@ -60,7 +60,7 @@ plugins {
 }
 
 dependencies {
-    implementation(compose.desktop.currentOs)
+    implementation("org.jetbrains.compose.ui:ui:%org.jetbrains.compose%")
 }
 
 compose.desktop {
@@ -95,8 +95,9 @@ When you build a project, the plugin creates the following tasks:
     </tr>
     <tr>
         <td><code>packageUberJarForCurrentOS</code></td>
-        <td>Creates a single jar file containing all dependencies for the current operating system. 
-        The task expects <code>compose.desktop.currentOS</code> to be used as a <code>compile</code>, <code>implementation</code>, or <code>runtime</code> dependency.</td>
+        <td>Creates a single jar file containing all dependencies for the current operating system.
+            Declare the Compose modules you use directly, such as <code>org.jetbrains.compose.ui:ui</code>,
+            as <code>compile</code>, <code>implementation</code>, or <code>runtime</code> dependencies.</td>
     </tr>
     <tr>
         <td><code>run</code></td>
