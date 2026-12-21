@@ -63,7 +63,7 @@ In the end, your application should look like this:
 For an example, see our [sample project](https://github.com/JetBrains/compose-multiplatform/tree/master/examples/interop/ios-compose-in-swiftui).
 
 ### Size Compose views to fit their content
-<primary-label ref="EAP"/>
+<primary-label ref="Experimental"/>
 
 A Compose view can measure its content using a sizing proposal from SwiftUI
 and report its preferred size. If that size changes, the hosting `UIView` invalidates its intrinsic content size

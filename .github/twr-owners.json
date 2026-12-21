@@ -1,0 +1,37 @@
+{
+  "team": ["ElviraMustafina", "zamulla", "koshachy", "daniCsorbaJB", "danil-pavlov", "aepanchi", "cmlimm", "sarahhaggarty"],
+  "deprioritize": ["koshachy", "daniCsorbaJB", "danil-pavlov"],
+
+  "ranking": {
+    "workload": { "recentWeeks": 4 },
+    "history": { "discount": 0.5, "scanPullRequests": 30 },
+    "deprioritize": { "penalty": 5 }
+  },
+
+  "rules": [
+    { "path": "/topics/",                                            "owners": ["ElviraMustafina", "zamulla"] },
+    { "path": "/topics/compose-onboard/",                            "owners": ["ElviraMustafina"] },
+    { "path": "/topics/compose/",                                    "owners": ["ElviraMustafina"] },
+    { "path": "/topics/development/",                                "owners": ["zamulla"] },
+    { "path": "/topics/multiplatform-onboard/",                      "owners": ["zamulla"] },
+    { "path": "/topics/overview/",                                   "owners": ["zamulla"] },
+    { "path": "/topics/tools/",                                      "owners": ["zamulla"] },
+    { "path": "/topics/compose-background-tasks.md",                 "owners": ["ElviraMustafina"] },
+    { "path": "/topics/compose-pdf.md",                              "owners": ["ElviraMustafina"] },
+    { "path": "/topics/compose-popups.md",                           "owners": ["ElviraMustafina"] },
+    { "path": "/topics/compose-share-feature.md",                    "owners": ["ElviraMustafina"] },
+    { "path": "/topics/create-kotlin-multiplatform-library.md",      "owners": ["zamulla"] },
+    { "path": "/topics/ios-ci-cd-teamcity.md",                       "owners": ["ElviraMustafina"] },
+    { "path": "/topics/ios-liquid-glass.md",                         "owners": ["ElviraMustafina"] },
+    { "path": "/topics/kotlin-multiplatform-roadmap.md",             "owners": ["zamulla"] },
+    { "path": "/topics/migrate-from-android.md",                     "owners": ["zamulla"] },
+    { "path": "/topics/multiplatform-integrate-in-existing-app.md",  "owners": ["zamulla"] },
+    { "path": "/topics/multiplatform-publish-apps.md",               "owners": ["zamulla"] },
+    { "path": "/topics/multiplatform-publish-libraries-to-maven.md", "owners": ["zamulla"] },
+    { "path": "/topics/multiplatform-publish-libraries-to-npm.md",   "owners": ["zamulla"] },
+    { "path": "/topics/multiplatform-run-tests.md",                  "owners": ["zamulla"] },
+    { "path": "/topics/multiplatform-samples.md",                    "owners": ["zamulla"] },
+    { "path": "/topics/multiplatform-setup.md",                      "owners": ["zamulla"] },
+    { "path": "/topics/quickstart.md",                               "owners": ["zamulla"] }
+  ]
+}
