@@ -1,6 +1,5 @@
 [//]: # (title: Manage local resource environment)
-<web-summary>Learn how to change the locale, theme, and screen density used for resources at runtime in a 
-Compose Multiplatform app.</web-summary>
+<web-summary>Learn how to change the locale and screen density used for resources, read the system theme, and apply an app-specific theme at runtime in a Compose Multiplatform app.</web-summary>
 
 <show-structure depth="2"/>
 
@@ -268,98 +267,46 @@ Button(onClick = { customAppLocale = "de" }) {
 }
 ```
 
-## Theme 
+## Theme
 
-Compose Multiplatform defines the current theme via `isSystemInDarkTheme()`. 
-Themes are handled differently across platforms:
+Compose Multiplatform exposes the current system theme through `isSystemInDarkTheme()`.
+It reads the platform's current theme on Android, iOS, desktop, and web.
 
-* Android defines the theme via the following bitwise operation: 
-  `Resources.getConfiguration().uiMode and Configuration.UI_MODE_NIGHT_MASK`.
-* iOS, desktop, and web platforms don't provide a public API for overriding the theme.
-  The workaround below relies on the internal `LocalSystemTheme` property.
+Compose Multiplatform does not currently provide a public API for overriding the system theme on iOS, desktop,
+or web. The `LocalSystemTheme` property was temporarily exposed under the internal `InternalComposeUiApi` annotation,
+but it is deprecated and should not be used by applications.
 
-As a temporary workaround, until a common public API is implemented, you can address this difference using 
-the `expect`/`actual` mechanism to manage platform-specific theme customization:
-
-In the common code, define the expected `LocalAppTheme` object with the `expect` keyword:
+To let users choose an app-specific theme, keep the setting in common code and apply it to your app's theme.
+This changes the theme used by your app's components, but it does not change the operating system theme or
+the theme used to resolve resource qualifiers on platforms without a public override API.
 
 ```kotlin
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+
+// Set to null to follow the system theme.
 var customAppThemeIsDark by mutableStateOf<Boolean?>(null)
-expect object LocalAppTheme {
-    val current: Boolean @Composable get
-    @Composable infix fun provides(value: Boolean?): ProvidedValue<*>
-}
 
 @Composable
-fun AppEnvironment(content: @Composable () -> Unit) {
-    CompositionLocalProvider(
-        LocalAppTheme provides customAppThemeIsDark,
-    ) {
-        content()
-    }
+fun AppTheme(content: @Composable () -> Unit) {
+    val isDark = customAppThemeIsDark ?: isSystemInDarkTheme()
+
+    MaterialTheme(
+        colorScheme = if (isDark) darkColorScheme() else lightColorScheme(),
+        content = content,
+    )
 }
 ```
 
-### Android {id="theme-android"}
-
-In the Android source set, add the `actual` implementation that uses the `LocalConfiguration` API:
-
-```kotlin
-import android.content.res.Configuration
-import android.content.res.Configuration.UI_MODE_NIGHT_MASK
-import android.content.res.Configuration.UI_MODE_NIGHT_NO
-import android.content.res.Configuration.UI_MODE_NIGHT_YES
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.ProvidedValue
-import androidx.compose.ui.platform.LocalConfiguration
-
-actual object LocalAppTheme {
-    actual val current: Boolean
-        @Composable get() = (LocalConfiguration.current.uiMode and UI_MODE_NIGHT_MASK) == UI_MODE_NIGHT_YES
-
-    @Composable
-    actual infix fun provides(value: Boolean?): ProvidedValue<*> {
-        val new = if (value == null) {
-            LocalConfiguration.current
-        } else {
-            Configuration(LocalConfiguration.current).apply {
-                uiMode = when (value) {
-                    true -> (uiMode and UI_MODE_NIGHT_MASK.inv()) or UI_MODE_NIGHT_YES
-                    false -> (uiMode and UI_MODE_NIGHT_MASK.inv()) or UI_MODE_NIGHT_NO
-                }
-            }
-        }
-        return LocalConfiguration.provides(new)
-    }
-}
-```
-
-### iOS, desktop, and web {id="theme-ios-desktop-web"}
-
-In the iOS, desktop, and web source sets, add the `actual` implementation that changes `LocalSystemTheme` directly:
-
-```kotlin
-import androidx.compose.ui.InternalComposeUiApi
-import androidx.compose.ui.LocalSystemTheme
-import androidx.compose.ui.SystemTheme
-
-@OptIn(InternalComposeUiApi::class)
-actual object LocalAppTheme {
-    actual val current: Boolean
-        @Composable get() = LocalSystemTheme.current == SystemTheme.Dark
-
-    @Composable
-    actual infix fun provides(value: Boolean?): ProvidedValue<*> {
-        val new = when(value) {
-            true -> SystemTheme.Dark
-            false -> SystemTheme.Light
-            null -> LocalSystemTheme.current
-        }
-
-        return LocalSystemTheme.provides(new)
-    }
-}
-```
+On Android, you can use the public `LocalConfiguration` API in `androidMain` when you specifically need a custom
+theme to affect Android resource qualifiers. This is an Android-specific implementation and does not provide an
+equivalent solution for iOS, desktop, or web.
 
 ## Density
 
@@ -390,12 +337,13 @@ Instead, define a single `AppEnvironment()` composable that provides all the val
 ```kotlin
 @Composable
 fun AppEnvironment(content: @Composable () -> Unit) {
-    CompositionLocalProvider(
-        LocalAppTheme provides customAppThemeIsDark,
-        LocalDensity provides (customAppDensity ?: LocalDensity.current),
-    ) {
-        LocalAppLocale.Provider(customAppLocale) {
-            content()
+    AppTheme {
+        CompositionLocalProvider(
+            LocalDensity provides (customAppDensity ?: LocalDensity.current),
+        ) {
+            LocalAppLocale.Provider(customAppLocale) {
+                content()
+            }
         }
     }
 }
