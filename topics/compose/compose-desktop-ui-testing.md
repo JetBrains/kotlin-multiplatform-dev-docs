@@ -24,8 +24,9 @@ Create the test source set and add the necessary dependencies:
            //...
            val desktopTest by getting { 
                dependencies {
-                   implementation(compose.desktop.uiTestJUnit4)
-                   implementation(compose.desktop.currentOs)
+                   implementation("org.jetbrains.compose.ui:ui-test-junit4:%org.jetbrains.compose%")
+                   implementation("org.jetbrains.compose.ui:ui:%org.jetbrains.compose%")
+                   implementation("org.jetbrains.compose.material:material:%org.jetbrains.compose%")
                }
            }
        }
