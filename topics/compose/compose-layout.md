@@ -18,6 +18,8 @@ fun Greeting(name: String) {
 }
 ```
 
+<inline-frame src="/assets/compose-embeds/index.html?demo=greeting" width="100%" height="112px"/>
+
 ## Column, Row, and Box
 
 To structure your layouts, you can use these basic building blocks:
@@ -39,6 +41,8 @@ To structure your layouts, you can use these basic building blocks:
     }
     ```
 
+    <inline-frame src="/assets/compose-embeds/index.html?demo=layout-flow" width="100%" height="168px"/>
+
 ## Modifiers
 
 Modifiers allow you to decorate or adjust the behavior of composables in a declarative way.
@@ -56,6 +60,8 @@ fun ModifierExample() {
     )
 }
 ```
+
+<inline-frame src="/assets/compose-embeds/index.html?demo=greeting-modifier" width="100%" height="112px"/>
 
 Learn more in [](compose-layout-modifiers.md).
 
