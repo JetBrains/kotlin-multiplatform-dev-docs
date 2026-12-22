@@ -747,6 +747,11 @@ private fun FileDialog(
 Starting with Compose Multiplatform 1.12.0, the redesigned `WindowState` and `DialogState` classes are available
 in the `androidx.compose.ui.window.v2` subpackage.
 
+> Since the work on the package is ongoing, assume that the examples use the latest stable Compose Multiplatform version,
+> %org.jetbrains.compose%.
+> 
+{style="note"}
+
 The v2 window and dialog API separates requesting a state from observing the state actually applied by the window manager.
 It also unlocks scenarios that weren't possible before, such as sizing a window to its content's
 preferred size while still letting the content expand (via modifiers like `fillMaxSize()`) when the window is larger.
@@ -854,7 +859,8 @@ For standard placements, you can use the built-in properties:
 
 * `Default` applies the operating system's standard cascading behavior.
 * `Current` maintains the current position of the window.
-* `CenteredInScreenBounds` centers the window within the screen bounds.
+* `CenteredInScreenBounds` centers the window on the full screen, ignoring system insets.
+  To center it in the available area, use `WindowPositionProvider.AlignedToScreenAvailableBounds(Alignment.Center)`.
 * `CenteredInParentWindow` centers the window within its parent window.
 
 For more control, use position provider functions:
