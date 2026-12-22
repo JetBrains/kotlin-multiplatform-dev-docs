@@ -55,9 +55,11 @@ For example, check out the following source set hierarchy from the `kotlinx.coro
 
 ![Library hierarchical structure](lib-hierarchical-structure.svg)
 
-The `concurrent` source set declares the function runBlocking and is compiled for the JVM and the native targets. 
-Once the `kotlinx.coroutines` library is updated and published with the hierarchical project structure, you can depend on 
-it and call `runBlocking` from a source set that is shared between the JVM and native targets since it matches the 
+The `concurrent` source set declares the `runBlocking()` function and is compiled for the JVM and the native targets.
+The JS, Wasm/JS, and Wasm/WASI targets don't have access to it: they share code through the `jsAndWasmShared` source set instead.
+
+Once the `kotlinx.coroutines` library is updated and published with the hierarchical project structure, you can depend on
+it and call `runBlocking` from a source set that is shared between the JVM and native targets since it matches the
 "targets signature" of the library's `concurrent` source set.
 
 ## Connect platform-specific libraries
