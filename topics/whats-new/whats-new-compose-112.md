@@ -6,7 +6,7 @@ Here are the highlights for this feature release:
  * [MCP server for AI agents in Compose Hot Reload](#mcp-server-for-ai-agents-in-compose-hot-reload)
  * [Window and dialog API v2 for desktop](#window-and-dialog-api-v2)
 
-You can find the full list of changes for this release on [GitHub](https://github.com/JetBrains/compose-multiplatform/releases/tag/v1.12.0).
+You can find the full list of changes [in 1.12.0 release notes on GitHub](https://github.com/JetBrains/compose-multiplatform/releases/tag/v1.12.0).
 For details about specific component versions, refer to the [Dependencies](#dependencies) section.
 
 ## Breaking changes and deprecations
