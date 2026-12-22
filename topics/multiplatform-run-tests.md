@@ -17,7 +17,7 @@ Tests for multiplatform projects fall into two categories:
 * **Tests for platform-specific code.** They test platform-specific logic and can use the API of the platform's
   testing framework, such as JUnit on Android.
 
-First, you'll set up, create, and run unit tests for common code in a simple project.
+On this page, you'll first set up, create, and run unit tests for common code in a simple project.
 Then, you'll add platform-specific code and tests for Android and iOS.
 
 > This tutorial assumes that you are familiar with:
@@ -65,11 +65,6 @@ You'll add all code and tests from this tutorial to this module.
 This function resembles the [UNIX `grep` command](https://en.wikipedia.org/wiki/Grep). 
 It takes lines of text, a pattern that is used as a regular expression, and a function that is called for every line 
 that matches the pattern.
-
-> When you create a Kotlin file in a package, the IDE adds the `package` declaration to the file.
-> Code examples in this tutorial omit `package` declarations.
->
-{style="note"}
 
 ### Add tests
 
@@ -401,7 +396,7 @@ Gradle generates HTML test reports in the `shared/build/reports/tests` directory
 * `allTests/index.html` combines the results of the Android local tests and the iOS simulator tests.
 * `testAndroidHostTest` and `iosSimulatorArm64Test` contain the reports for each target.
 
-Common tests run on each target, so the combined report counts them once per target:
+Common tests run on each target, so the combined report lists them in the tab of each target:
 
 ![HTML report for multiplatform tests](multiplatform-test-report.png){width=700}
 
@@ -412,7 +407,7 @@ When you work with tests in multiplatform projects, follow these recommendations
 * In common tests, use only multiplatform libraries, such as [`kotlin.test`](https://kotlinlang.org/api/latest/kotlin.test/).
   Add their dependencies to the `commonTest` source set.
 * Use the `Asserter` type from the `kotlin.test` API only indirectly, through assertion functions.
-  The `Asserter` instance is visible, but you don't need it in your tests.
+  The `Asserter` instance is visible, but it isn't designed for direct use in tests.
 * Stay within the testing library API.
   The compiler and the IDE prevent you from using framework-specific functionality in common tests.
 * The framework that runs common tests depends on the target.
