@@ -104,7 +104,7 @@ To make the desktop app build script work:
        dependencies { 
            implementation(projects.sharedLogic)
            implementation(projects.sharedUI)
-           implementation(compose.desktop.currentOs)
+           implementation("org.jetbrains.compose.ui:ui:%org.jetbrains.compose%")
            implementation(libs.kotlinx.coroutinesSwing)
        }
    }
