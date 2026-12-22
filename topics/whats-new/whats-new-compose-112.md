@@ -1,23 +1,13 @@
 [//]: # (title: What's new in Compose Multiplatform 1.12.2)
 
-Here are the highlights from the Compose Multiplatform 1.12.0 feature release.
-Compose Multiplatform 1.12.2 also includes the patch fixes listed below.
+Here are the highlights for this feature release:
 
  * [Automatic font fallback for web](#automatic-font-fallback)
  * [MCP server for AI agents in Compose Hot Reload](#mcp-server-for-ai-agents-in-compose-hot-reload)
  * [Window and dialog API v2 for desktop](#window-and-dialog-api-v2)
 
-You can find the full list of changes for this release on [GitHub](https://github.com/JetBrains/compose-multiplatform/releases/tag/v1.12.0).
-For the 1.12.2 patch release fixes, see the [1.12.2 release notes](https://github.com/JetBrains/compose-multiplatform/releases/tag/v1.12.2).
+You can find the full list of changes [in 1.12.0 release notes on GitHub](https://github.com/JetBrains/compose-multiplatform/releases/tag/v1.12.0).
 For details about specific component versions, refer to the [Dependencies](#dependencies) section.
-
-## Compose Multiplatform 1.12.2 fixes
-
-Compose Multiplatform 1.12.2 includes the following fixes:
-
-* Fixed flickering when animating non-rectangular `graphicsLayer` shadows.
-* Fixed an iOS crash when a `TextField` lost focus because a `Dialog` was displayed.
-* Adapted backing text input focus behavior for iOS Safari 27.0.
 
 ## Breaking changes and deprecations
 

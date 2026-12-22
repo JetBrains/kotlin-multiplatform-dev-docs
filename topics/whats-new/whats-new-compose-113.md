@@ -20,12 +20,15 @@ The deprecated `compose.web.targets(...)` API has been removed from the Compose 
 
 ### Deprecated `compose.desktop.currentOs`
 
-The `compose.desktop.currentOs` dependency alias is deprecated. Declare the Compose modules you use directly,
-for example:
+The `compose.desktop.currentOs` dependency alias is deprecated.
+Declare each Compose module your code uses directly. For example, to use Compose UI, add the following dependency:
 
 ```kotlin
-implementation("org.jetbrains.compose.ui:ui:%org.jetbrains.compose%")
+implementation("org.jetbrains.compose.ui:ui:1.13.0")
 ```
+
+If your code also uses Foundation or Material directly, add `org.jetbrains.compose.foundation:foundation:1.13.0`
+or `org.jetbrains.compose.material:material:1.13.0`, respectively.
 
 The Compose artifacts include binaries for all supported desktop operating systems, and packaging removes binaries
 for non-target operating systems.
@@ -36,7 +39,10 @@ for non-target operating systems.
   `org.jetbrains.skiko:skiko-skottie` to `commonMain` and, for desktop targets,
   `org.jetbrains.skiko:skiko-skottie-awt-runtime-all` to `desktopMain`.
 * `AlignedToScreen` was renamed to `AlignedToScreenAvailableBounds`, and `CenteredOnScreen` was renamed to
-  `CenteredInScreenBounds`.
+  `CenteredInScreenBounds`. The new centering behavior ignores system insets.
+  To keep the previous placement, use `WindowPositionProvider.AlignedToScreenAvailableBounds(Alignment.Center)`.
+* If your library uses the experimental `DragAndDropTransferAction` API, recompile it against Compose Multiplatform
+  1.13.0 because the API has a binary-incompatible change.
 * The minimum Android SDK version is now 24, and Android projects require `compileSdk` 37.1.
 * JRE fonts are stripped from desktop distributables by default. Set `stripJreFonts = false` to keep them.
 * Kotlin compatibility requirements have changed: use Kotlin 2.4.0 or later for Kotlin/Native, and Kotlin 2.4.20
