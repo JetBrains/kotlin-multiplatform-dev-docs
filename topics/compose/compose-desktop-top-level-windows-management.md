@@ -747,6 +747,11 @@ private fun FileDialog(
 Starting with Compose Multiplatform 1.12.0, the redesigned `WindowState` and `DialogState` classes are available
 in the `androidx.compose.ui.window.v2` subpackage.
 
+> Since the work on the package is ongoing, assume that the examples use the latest stable Compose Multiplatform version,
+> %org.jetbrains.compose%.
+> 
+{style="note"}
+
 The v2 window and dialog API separates requesting a state from observing the state actually applied by the window manager.
 It also unlocks scenarios that weren't possible before, such as sizing a window to its content's
 preferred size while still letting the content expand (via modifiers like `fillMaxSize()`) when the window is larger.
@@ -778,7 +783,7 @@ import androidx.compose.ui.window.v2.rememberWindowState
 fun main() = application {
     val windowState = rememberWindowState(
         initialBoundsProvider = WindowBoundsProvider(
-            positionProvider = WindowPositionProvider.CenteredOnScreen,
+            positionProvider = WindowPositionProvider.CenteredInScreenBounds,
             sizeProvider = WindowSizeProvider.Fixed(DpSize(400.dp, 200.dp))
         )
     )
@@ -807,7 +812,7 @@ For relative positioning or to calculate dimensions dynamically, use providers:
 ```kotlin
 windowState.requestBounds(
     WindowBoundsProvider(
-        positionProvider = WindowPositionProvider.CenteredOnScreen,
+        positionProvider = WindowPositionProvider.CenteredInScreenBounds,
         sizeProvider = WindowSizeProvider.Fixed(DpSize(1024.dp, 768.dp))
     )
 )
@@ -854,15 +859,16 @@ For standard placements, you can use the built-in properties:
 
 * `Default` applies the operating system's standard cascading behavior.
 * `Current` maintains the current position of the window.
-* `CenteredOnScreen` centers the window within the screen.
+* `CenteredInScreenBounds` centers the window on the full screen, ignoring system insets.
+  To center it in the available area, use `WindowPositionProvider.AlignedToScreenAvailableBounds(Alignment.Center)`.
 * `CenteredInParentWindow` centers the window within its parent window.
 
 For more control, use position provider functions:
 
 * `Absolute()` places the window starting corner at specified `x` and `y` coordinates.
-* `AlignedToScreen()` aligns the window relative to the screen and includes an optional offset parameter.
+* `AlignedToScreenAvailableBounds()` aligns the window relative to the screen's available bounds and includes an optional offset parameter.
     ```kotlin
-    WindowPositionProvider.AlignedToScreen(
+    WindowPositionProvider.AlignedToScreenAvailableBounds(
         alignment = Alignment.Center,
         offset = DpOffset(x = 16.dp, y = 16.dp)
     )
@@ -905,7 +911,7 @@ Since sizing is decoupled from layout, content that uses `fillMaxSize()` still e
 
 ```kotlin
 WindowBoundsProvider(
-    positionProvider = WindowPositionProvider.CenteredOnScreen,
+    positionProvider = WindowPositionProvider.CenteredInScreenBounds,
     sizeProvider = WindowSizeProvider.Unconstrained
 )
 ```
